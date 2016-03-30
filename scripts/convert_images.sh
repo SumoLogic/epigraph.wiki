@@ -1,10 +1,11 @@
 #!/bin/bash
 
-format="svg"
-# format="png"
+# format="svg" # not supported by github: https://github.com/isaacs/github/issues/316
+format="png"
 
 umlet_warn_issued=false
 dot_warn_issued=false
+puml_warn_issued=false
 
 srcs=`find -s . -type f -path "*img_src*"`
 
@@ -49,6 +50,22 @@ for src in $srcs; do
         fi
         ;;
 
+      "puml") # PlantUML
+        puml_path=$(which plantuml)
+        if [ -x "$puml_path" ] ; then
+          # plantuml has no built-in headless option, see http://plantuml.com/faq.html
+          jar_path=$(cat "$puml_path" | grep java | sed -e 's/.* -jar \(.*\) .*/\1/')
+          cmd="cat \"$src\" | java -Djava.awt.headless=true -jar \"$jar_path\" -pipe -t$format > \"$dest\""
+          eval $cmd
+        else
+          if [ $puml_warn_issued = false ]; then
+            echo "'plantuml' not found. Please install it, e.g. 'brew install plantuml'"
+            puml_warn_issued=true
+          fi
+        fi
+        ;;
+
+
       *)
         echo "don't know how to process '$src'"
         ;;
@@ -56,3 +73,5 @@ for src in $srcs; do
   fi
 
 done
+
+# vim: set tw=0
