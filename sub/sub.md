@@ -1,3 +1,3 @@
 sub page test
 
-[[/img/test2.png]]
+[[/sub/img/test2.png]]
