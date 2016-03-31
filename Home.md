@@ -34,9 +34,38 @@ service which stitches individual services together to provide graph-like API.
 [[/img/comp.png]]
 
 Clients can consume services directly, like Client A, or they can talk to the
-federation layer like Client B. They can also chose to use federator as
+federation layer, like Client B. They can also chose to use federator as
 a library and configure it to only see a selected subset of services, like
 Client C does.
+
+Key point here is that services don't have to talk to each other in order to
+provide rich APIs, they focus on their own business and provide only minimal
+information about external relations in the form of IDs, URNs or any other
+link format.
+
+Clients such as GUI can get access to the whole graph of objects provided by all
+of the services thanks to the Federator, which knows how to traverse the links
+between different kinds of objects.  This knowledge is based on the individual
+services API declarations.
+
+## Development
+Service development consists of the following steps:
+
+1. Authoring service schema. Schema describes domain model objects and
+   relationships between them
+1. Compiling schema and generating data transfer object classes
+1. Authoring interface definitions for supported operations
+1. Generating implementation stubs
+1. Implementing the stubs
+
+[[/img/dev-cycle-overview.png]]
+
+Clients generate DTOs from schema and client bindings from IDL for their target
+language.
+
+With federation in the picture everything stays the same, federator merely looks
+like another service which adds nothing to the schema (because it's the sum of
+all federated services schemas) but produces a lot of new, deep operations.
 
 <!---
 [[/img/test.png]]
