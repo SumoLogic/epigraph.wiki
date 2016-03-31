@@ -1,1 +1,3 @@
-this will be the sidebar
+- [Home](home)
+- [Schema](schema)
+    - [Overview](schema overview)
