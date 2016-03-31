@@ -1,6 +1,10 @@
 #!/bin/bash
 
-# format="svg" # not supported by github: https://github.com/isaacs/github/issues/316
+# svg is not supported by github: https://github.com/isaacs/github/issues/316
+# we can use tricks described here: http://stackoverflow.com/questions/13808020/include-an-svg-hosted-on-github-in-markdown
+# once repository is made public (so that svg images can be addressed via rawgithub.com)
+# format="svg"
+
 format="png"
 
 umlet_warn_issued=false
@@ -74,4 +78,4 @@ for src in $srcs; do
 
 done
 
-# vim: set tw=0
+# vim: set tw=0:

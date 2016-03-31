@@ -26,6 +26,8 @@ And of course a gentleman's set of usual features:
 # Overview
 The following diagram shows parts of a typical system and how they interact:
 
+<!---
 [[/img/test.png]]
+-->
 
-<!--- vim: set spell=on foldlevel=3 -->
+<!--- vim: set spell foldlevel=3: -->
