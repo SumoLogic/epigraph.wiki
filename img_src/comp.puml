@@ -13,7 +13,7 @@ cloud {
 [ Client B ] -> () "Federated svc API"
 
 package "Client c" {
-  [ Client C ] --> () "Federated lib API"
+  [ Client impl ] --> () "Federated lib API"
   () "Federated lib API" <-- [ Federator lib ]
   [ Federator lib ] <-- () "API 2"
   [ Federator lib ] <-- () "API 3"
