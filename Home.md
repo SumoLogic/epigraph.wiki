@@ -15,7 +15,7 @@ problems:
 
 And of course a usual set of features:
 
-- Language agnostic [schema](schema/schema.md) and operation interface definitions
+- Language agnostic [schema] and operation interface definitions
 - Pluggable wire protocols
 - full CRUD support plus custom actions
 - Bulk operations with partial failures support
