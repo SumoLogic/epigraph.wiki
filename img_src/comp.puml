@@ -1,0 +1,20 @@
+cloud {
+  () "API 1" <-- [ Service 1 ]
+  () "API 2" <-- [ Service 2 ]
+  () "API 3" <-- [ Service 3 ]
+  [ Federator svc ] <-- () "API 1"
+  [ Federator svc ] <-- () "API 2"
+  [ Federator svc ] <-- () "API 3"
+  () "Federated svc API" <-- [ Federator svc ]
+}
+
+[ Client A ] -> () "API 1"
+[ Client A ] -> () "API 2"
+[ Client B ] -> () "Federated svc API"
+
+package "Client c" {
+  [ Client C ] --> () "Federated lib API"
+  () "Federated lib API" <-- [ Federator lib ]
+  [ Federator lib ] <-- () "API 2"
+  [ Federator lib ] <-- () "API 3"
+}
