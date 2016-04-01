@@ -1,0 +1,8 @@
+digraph G {
+  rankdir=RL
+
+  File
+  User
+
+  User -> File[label="owner" arrowhead="odiamond"];
+}

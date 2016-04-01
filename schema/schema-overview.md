@@ -16,4 +16,13 @@ the same entity.
 `User` is a multi-type that can be either `UserId` or `UserRecord`, `File` can
 be either `FileId` or `FileRecord` and so on.
 
+Now we have records, fields and field types. `FileRecord.name` is probably
+a string, but what’s the type of `FileRecord.owner`? Before deciding on it lets
+step back and think about the nature of a field. Fields define relationships
+between entities and field names hint at their semantics. We don’t care about
+implementation details at this point, all we want to say is that a `File` has an
+owner which is a `User`
+
+[[img/file-has-owner.png]]
+
 <!--- vim: set spell foldlevel=3: -->
