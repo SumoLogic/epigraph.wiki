@@ -1,0 +1,33 @@
+digraph G {
+  edge [arrowhead=empty]
+  rankdir=BT
+
+  User
+  File
+  Enterprise
+
+  FileId [ shape="box" ]
+  FileRecord [
+    shape="record"
+    label="{FileRecord|name\l|owner\l}"
+  ]
+
+  UserId [ shape="box" ]
+  UserRecord [
+    shape="record"
+    label="{UserRecord|firstName\l|lastName\l|company\l}"
+  ]
+
+  EnterpriseId [ shape="box" ]
+  EnterpriseRecord [
+    shape="record"
+    label="{EnterpriseRecord|name\l|logo\l|ceo\l}"
+  ]
+
+  FileId -> File
+  FileRecord -> File
+  UserId -> User
+  UserRecord -> User
+  EnterpriseId -> Enterprise
+  EnterpriseRecord -> Enterprise
+}
