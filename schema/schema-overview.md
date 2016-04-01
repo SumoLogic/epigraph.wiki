@@ -9,10 +9,25 @@ and implementations. So lets start with a few abstract entities:
 Every entity can be described by multiple representations: ID, URI, record or
 even binary data like images. We can capture this concept by introducing
 _multi-types_, collections of types that can act as different representations of
-the same entity.
+the same entity. They are described in details below.
 
 [[img/entities-inheritance.png]]
 
+## Semantic types
+Imagine that `UserId`, `FileId` and `EnterpriseId` are just `long` values. It is
+possible to simply use `long` type instead, but creating special-purpose types
+has a number of benefits:
+- Clarity. Meaning of the value follows from it's type
+- Safety. You can add up two `long` values, but adding `UserId` to `FileId`
+    would make no sense
+- Computers can reason about it too. If there is an automatic conversion from
+    `UserId` to `UserRecord` then we can try to apply it to a given `UserId`
+    instance. We couldn't do the same for an arbitrary `long` value.
+
+Such special-purpose types are called _sematic types_, and usually they are
+based on one of the primitive types.
+
+## Multi-types
 `User` is a multi-type that can be either `UserId` or `UserRecord`, `File` can
 be either `FileId` or `FileRecord` and so on.
 
@@ -37,7 +52,6 @@ the schema or IDL level. Update this doc when refined_
 So now we can say that `User` is a multi-type which can be either a `UserId` or
 a `UserRecord`, and by default it is going to be a `UserId`
 
-## Multi-types
 Multi-type is a collection of types that can act as different representations of
 the same entity type. This is not always an "is-a" relationship, so we can't
 model it as inheritance, this is more of "can-be".
@@ -63,5 +77,14 @@ or even both at the same time:
   'userRecord' : data
 }
 ```
+
+Fields that have multi-types are called _pivotable_.
+
+This feature will be used by the federator, but it also helps to deal with
+backwards-incompatible changes in the models. Imagine `File.owner` was
+erroneously typed as `UserId` disallowing any representations other than
+`UserId`. Changing it’s type to `UserRecord` would be an incompatible change,
+but making it a `User` with default model of `UserId` won’t break any existing
+clients but will make it pivotable.
 
 <!--- vim: set spell foldlevel=3: -->
