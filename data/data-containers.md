@@ -1,3 +1,45 @@
-Data containers, or DTOs (data transfer objects) are run-time incarnations of [schema]
-types.
+#Intro
+Data containers, or DTOs (data transfer objects) are run-time incarnations of
+[schema](schema) types. Their implementations should exist for every target
+programming language. These classes can be marshalled into one of over-the-wire
+representations and unmarshalled back.
+
+In many cases there more than one implementation of data containers will be
+provided.
+
+#Raw containers
+Raw containers are generic implementations that don't depend on particular
+schema. They provide minimal type safety but a lot of run-time checks, they're
+mostly suitable for general-purpose framework and library code. Examples:
+```Scala
+trait RawRecordData(val schema: RecordSchema, val meta: Option[RawData]) {
+  def get(field: Field): RawData
+  def get(field: Field, schema: Schema): RawData
+  def set(field: Field, schema: Schema, value: RawData): Unit
+}
+
+trait RawMapData(val schema: MapSchema, val meta: Option[RawData]) {
+  def get(key: RawData): RawData
+  def get(key: RawData, schema: Schema): RawData
+  def set(key: RawData, schema: Schema, value: RawData): Unit
+}
+```
+Notice how there are pairs of `get` functions: one gives the default
+representation, another one takes a specific model to return.
+
+#Type safe containers
+Type safe containers can come in different flavors with different degrees of
+type safety, depending on the implementation language. In many cases they are
+generated basing on the schema. For example they can look like this:
+```Scala
+trait FileRecord {
+  def name: string
+  def name_=(name: string): Unit
+  def owner: UserId
+  def owner_=(owner: UserId):Unit
+  def getOwner(schema: Schema[User]): User
+  def setOwner(schema: Schema[User], owner: User): Unit
+}
+```
+
 <!--- vim: set spell foldlevel=3: -->
