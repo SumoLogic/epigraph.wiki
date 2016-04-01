@@ -13,7 +13,7 @@ the same entity.
 
 [[img/entities-inheritance.png]]
 
-## Multi-types
+# Multi-types
 `User` is a multi-type that can be either `UserId` or `UserRecord`, `File` can
 be either `FileId` or `FileRecord` and so on.
 
@@ -73,7 +73,7 @@ erroneously typed as `UserId` disallowing any representations other than
 but making it a `User` with default model of `UserId` won’t break any existing
 clients but will make it pivotable.
 
-## Semantic types
+# Semantic types
 Imagine that `UserId`, `FileId` and `EnterpriseId` are just `long` values. It is
 possible to simply use `long` type instead, but creating special-purpose types
 has a number of benefits:
@@ -86,5 +86,63 @@ has a number of benefits:
 
 Such special-purpose types are called _sematic types_, and usually they are
 based on one of the primitive types.
+
+# Supported types
+Framework supports the following type kinds:
+- Primitives. Both built-in ones like `long` or `string` and user-defined ones
+    like `UserId`. User-defined primitive types must be based on one of the
+    built-it primitive types
+- Records. As usual, records have named fields, fields have types and can be
+    pivotable. Records can inherit from another records, which means that they
+    get all of the fields from the parents and their instances can be used where
+    parent instances are expected. In other words this is a real 'is-a'
+    relationship
+- Unions. Like records with tags instead of the fields. Union instances can only
+    have exactly one field populated. Unions do not support inheritance.
+- Maps with typed keys and values. Values can't be multi-typed, entries can
+- Lists with typed values
+- Multi-types
+
+Inheritance is only allowed between record types. Multiple inheritance is
+supported.
+
+<!--- todo: add full diagram for the test schema, once default types are figured out -->
+
+# Metadata
+Any user-defined type can have metadata type associated with it. If such
+association is defined then every instance of this type will have a (possibly
+empty) metadata instance associated with it.
+
+As an example imagine we're modelling Users service and one of the actions
+returns a list of users. This list can be very big, so we need pagination. Since
+framework doesn't provide any built-in support for pagination we will have to
+model it ourselves, and metadata is the right mechanism for describing
+pagination context:
+<!--- todo replace by real schema example -->
+```JavaScript
+{
+  'list': {
+    'name': 'UserList',
+    'elementType': 'User',
+    'meta': 'OffsetBasedPagingInfo'
+  },
+
+  'record': {
+    'name': 'OffsetBasedPagingInfo',
+    'fields': [
+      {
+        'name': 'start',
+        'type': 'long'
+      },
+      {
+        'name': 'offset',
+        'type': 'long'
+      }
+    ]
+  }
+}
+```
+Now every instance of `UserList` will have an optional paging info metadata
+associated with it.
 
 <!--- vim: set spell foldlevel=3: -->
