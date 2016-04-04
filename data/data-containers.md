@@ -62,4 +62,7 @@ Graphically:
 
 [[img/value-container.png]]
 
+Plus any data instance can have meta-data attached to it, which happens at the
+innermost level.
+
 <!--- vim: set spell foldlevel=3: -->

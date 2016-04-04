@@ -12,8 +12,8 @@ digraph G {
 
   subgraph clusterUserRec {
     label = "Future";
-    ev2 [shape=record, label="<f1>Value|Error"];
-    v2 [shape=record, label="UserRecord|...\l"];
+    ev2 [shape=record, label="Value|<f1>Error"];
+    v2 [label="Error"];
   }
 
   rec:f -> mval:f0;
