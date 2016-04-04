@@ -1,0 +1,24 @@
+digraph G {
+  rankdir=LR;
+
+  rec [shape=record, label="FileRecord|...\l|<f>owner\l|...\l"];
+  mval [shape=record, label="<f0>MultiValue|<f1>UserId\l|<f2>UserRecord\l"];
+
+  subgraph clusterUserId {
+    label = "Future";
+    ev1 [shape=record, label="<f1>Value|Error"];
+    v1 [label="111"];
+  }
+
+  subgraph clusterUserRec {
+    label = "Future";
+    ev2 [shape=record, label="<f1>Value|Error"];
+    v2 [shape=record, label="UserRecord|...\l"];
+  }
+
+  rec:f -> mval:f0;
+  mval:f1 -> ev1;
+  ev1:f1 -> v1;
+  mval:f2 -> ev2;
+  ev2:f1 -> v2;
+}
