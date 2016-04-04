@@ -59,6 +59,6 @@ information:
    one entry
 
 Graphically:
-[[img/data-containers.png]]
+[[img/value-container.png]]
 
 <!--- vim: set spell foldlevel=3: -->
