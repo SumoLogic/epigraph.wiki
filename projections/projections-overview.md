@@ -163,6 +163,7 @@ What is the difference between the following requests?
 (users[123](name))
 ```
 Idea should become more clear if we know expected responses:
+
 | Projection           | Output                                         |
 | ----------           | ------                                         |
 | `/users/123/name`    | `'Alfred'`                                     |
