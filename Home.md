@@ -4,12 +4,13 @@
 This framework has a number of unique features aimed at resolving real world
 problems:
 
-- Expressive domain model language. We have semantic types,
+- Expressive [domain model](schema) language. We have semantic types,
     inheritance, metadata support, validation etc
-- Multi-values as a way to better support versioning and data federation.
-    Changing field type is no longer a backward-incompatible change.
-- Projections as a structured way of defining both implementation and invocation
-    contracts for operations
+- [Multi-values](schema overview#multi-types) as a way to better support
+    versioning and data federation.  Changing field type is no longer
+    a backward-incompatible change.
+- [Projections](projections) as a structured way of defining both implementation
+    and invocation contracts for operations
 - Federation layer automatically providing reach graph APIs on top of
     domain-specific services
 
@@ -51,7 +52,7 @@ services API declarations.
 ## Development
 Service development consists of the following steps:
 
-1. Authoring service schema. Schema describes domain model objects and
+1. Authoring service [schema](schema). Schema describes domain model objects and
    relationships between them
 1. Compiling schema and generating data transfer object classes
 1. Authoring interface definitions for supported operations
@@ -70,5 +71,4 @@ all federated services schemas) but produces a lot of new, deep operations.
 <!---
 [[/img/test.png]]
 -->
-
 <!--- vim: set spell foldlevel=3: -->
