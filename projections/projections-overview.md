@@ -165,7 +165,7 @@ What is the difference between the following requests?
 Idea should become more clear if we know expected responses:
 
 | Projection           | Output                                         |
-| ----------           | ------                                         |
+| -------------------- | ---------------------------------------------- |
 | `/users/123/name`    | `'Alfred'`                                     |
 | `/users/123(name)`   | `{ 'name' : 'Alfred' }`                        |
 | `/users[123](name)`  | `{ 123: { 'name' : 'Alfred' } }`               |
