@@ -1,8 +1,8 @@
 #Intro
 Data containers, or DTOs (data transfer objects) are run-time incarnations of
 [schema](schema) types. Their implementations should exist for every target
-programming language. These classes can be marshalled into one of over-the-wire
-representations and unmarshalled back.
+programming language. These classes support marshalling into one of
+over-the-wire representations and unmarshalling back.
 
 In many cases there more than one implementation of data containers will be
 provided.

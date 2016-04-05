@@ -1,0 +1,57 @@
+class FieldsTree
+note left: "FieldsTree is a bunch\nof FieldBranches"
+
+class FieldBranch<FD> {
+  field
+  fieldData: FD
+  Params
+  ModelsTree
+}
+
+class Params<PD> {
+  Map[String, PD]
+}
+
+class ModelsTree {
+  Map[String, ModelBranch]
+}
+
+class ModelBranch
+
+class RecordModelBranch<MD> {
+  RecordModel
+  modelData: MD
+  Params
+  FieldsTree
+}
+
+class UnionModelBranch
+
+class MapModelBranch
+
+class ListModelBranch
+
+class PrimitiveModelBranch
+
+note "These are following same\npattern as RecordModelBranch" as MN
+UnionModelBranch .. MN
+MapModelBranch .. MN
+ListModelBranch .. MN
+PrimitiveModelBranch .. MN
+
+ModelBranch <|--- RecordModelBranch
+ModelBranch <|--- UnionModelBranch
+ModelBranch <|--- MapModelBranch
+ModelBranch <|--- ListModelBranch
+ModelBranch <|--- PrimitiveModelBranch
+
+FieldsTree *-- "*" FieldBranch
+RecordModelBranch *-- FieldsTree
+ModelsTree *-- "*" ModelBranch
+FieldBranch *-- ModelsTree
+FieldBranch -- Params
+
+hide empty attributes
+hide empty methods
+hide circle
+

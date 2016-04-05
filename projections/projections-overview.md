@@ -89,9 +89,10 @@ per-key. For example:
 /users[1,2,3](id,name)
 ```
 
-*Advanced discussion* this choice of a single projection for all keys is what
-people usually expect and works in most of cases but brings asymmetry to the
+**Advanced discussion:** This choice of a single projection for all keys is what
+people usually expect and it works in most cases but brings asymmetry to the
 system and imposes certain problems when parameters are added to the mix.
+
 Imagine that `UserRecord.name` takes a `capitalize` parameter:
 ```
 /users[1,2,3](id,name;capitalize=true)
@@ -171,23 +172,38 @@ Idea should become more clear if we know expected responses:
 | `/users[123](name)`  | `{ 123: { 'name' : 'Alfred' } }`               |
 | `(users[123](name))` | `{ 'users' : { 123: { 'name' : 'Alfred' } } }` |
 
+Projection is separated into two parts: path and tree. Path part of the
+projection can only have singular selectors: only one record field or only one
+map key etc on every step, so it stays linear. Path segments are separated by
+slashes. Tree path starts once a plural selectors syntax is spotted, such as
+braces for specifying multiple fields or brackets for multiple map keys.
+
+Border between path and tree parts is called _path transition point_. It can be
+moved along the projection as in the examples above, up until the first
+occurrence of multiple selectors.
+
+Data corresponding to the path part of the projection can be removed from the
+responses for some of the protocols, e.g. HTTP. It can be reconstructed back by
+the caller basing on the request projection.
+
 #Projection kinds
 Projection come in different kinds, each built for it's own purpose.
 Topologically they are all the same, but they can hold different kinds of
 information in their nodes. Some examples:
 
 - read request projections, as shown above. They tell what a client wants from
-    an operation
+    an operation. Additional information in the nodes: custom parameters
 - read operation projections. They tell what an operation can build, for
     instance users read operation might be able to build `UserRecord` objects
     with `id`, `firstName` etc fields, but not with `legacyName` field.
     Framework ensures that read request projection is a subset of read operation
     projection, i.e. that a client never asks for something an operation cannot
-    provide
+    provide. Additional information in the nodes: permissions, parameter
+    declarations (which parameters are supported, what are their types).
 - update body operation projections, specifying what an update operation expects
     in an update body
 
-and so on. _TODO: this should be heavily refined once we get to the actual
+And so on. _TODO: this should be heavily refined once we get to the actual
 implementation._
 
 

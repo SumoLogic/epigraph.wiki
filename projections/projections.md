@@ -1,3 +1,4 @@
 Projections are formal contracts on structured data.
 
-- [Projections overview](projections overview)
+- [Overview](projections overview)
+- [Structure](projections structure)

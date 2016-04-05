@@ -4,3 +4,4 @@
 - [Data containers](data containers)
 - [Projections](projections)
     - [Overview](projections overview)
+    - [Structure](projections structure)
