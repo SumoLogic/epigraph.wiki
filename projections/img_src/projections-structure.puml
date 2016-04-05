@@ -1,4 +1,6 @@
-class FieldsTree
+class FieldsTree {
+  Map[Field, FieldBranch]
+}
 note left: "FieldsTree is a bunch\nof FieldBranches"
 
 class FieldBranch<FD> {

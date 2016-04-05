@@ -1,6 +1,6 @@
 This page shows possible projection structure and is subject to change once
 actual implementation is done. This structure is shared by all the different
-projection kinds.
+projection kinds. Here's what it looks like:
 
 [[img/projections-structure.png]]
 
