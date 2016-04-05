@@ -58,6 +58,118 @@ encoded, their real state is represented by a tree of projection building
 blocks. This tree can contain cycles, so technically it's a graph, but we will
 often call it a tree because in vast majority of cases it is indeed a tree.
 
+#Branching points and selectors
+Projection is a recursive structure that allows to drill down into the data. Every
+step of this drill-down process is a branching point and involves one or more
+selectors specifying which branches to follow.
+
+##Records and fields
+For every record type we can specify which fields to pick, with further
+structure defined for every field. Fields are selectors, and field projections
+are different for all the fields. For example:
+```
+/users/123(bestFriend:UserRecord(firstName),company:CompanyRecord(name))
+```
+
+##Unions and tags
+Unions are like records, but with tags instead of fields and a guarantee that
+only one tag is populated in the data instance. Therefore structure of the
+projection is exactly the same:
+```
+/folders/123/items(file:FileRecord(name),folder:FolderRecord(name,items))
+```
+In this example `FolderRecord.items` is a list of `FolderItem` which is a union
+with two tags: `file` if it's a file and `folder` if it's a folder and we
+specify what to do for each of them.
+
+##Maps
+Map keys are selectors and single projection is specified for all the keys, not
+per-key. For example:
+```
+/users[1,2,3](id,name)
+```
+
+*Advanced discussion* this choice of a single projection for all keys is what
+people usually expect and works in most of cases but brings asymmetry to the
+system and imposes certain problems when parameters are added to the mix.
+Imagine that `UserRecord.name` takes a `capitalize` parameter:
+```
+/users[1,2,3](id,name;capitalize=true)
+```
+The same value of this parameter will be applied to all three map keys. What if
+we want it to be different? One solution is to make it a vector of the same
+dimension:
+```
+/users[1,2,3](id,name;capitalize=[false,false,true])
+```
+This works, but becomes very complicated once we get nested maps. Parameter
+values turn into multi-dimensional matrices, with one dimension added for every
+nested map. Same applies to map keys:
+```
+/magazines[1979,1980][[1,2],[11,12]](id,text;format=[[txt,pdf],[pdf,txt]])
+```
+Which means that we want some magazine issues:
+
+- year 1979: Jan and Feb issues, in txt and pdf formats respectively, and
+- year 1980: Nov and Dec issues, in pdf and txt formats respectively
+
+Alternative design is to allow separate per-key projections. Keys can still be
+grouped with the same projection applied, but no matrices for parameters and
+nested keys:
+```
+/users/[1,2](id,name;capitalize=false)[3](id,name;capitalize=true)
+```
+(syntax is subject to change). Problems with this approach is that we have to
+repeat (potentially deep) projection for the keys with minimal changes to it,
+plus now it's possible to have different map entries with different fields
+populated, for better or worse.
+
+##Lists
+We don't allow specifying any selectors for lists, i.e. indices. For instance if
+`FolderRecord.items` is a list, then the following is _not_ allowed:
+```
+/folders/123/items[1,2,100](...)
+```
+This is mostly caused by the amount of confusion it brings. Given the above
+request, what should actual data look like? There are 3 options:
+
+1. A list with items 1, 2 and 100 populated and 97 `null`s in between. Huge
+   waste of space
+1. A list with items 1, 2 and 3 populated, original indices can be reconstructed
+   by looking at the projection. Very confusing and makes data unusable without
+   this additional 'external' knowledge.
+1. A map with keys 1, 2 and 100 treated as a list. Just use a `Map` then!
+
+Notice that nothing prevents lists from taking parameters, so it's not all bad:
+```
+/folders/123/items;count=100(...)
+/folders/123/items;start=100;count=100(...)
+```
+
+##Multi-values
+Multi-values are branching points too, with models being selectors. For example
+if a field supports multiple representations, then you can request one or more
+of those, with separate projections:
+```
+/users/123(owner:(UserRecord(id,name),LegacyUserRecord(id,oldName)))
+```
+
+#Path transition point
+What is the difference between the following requests?
+```
+/users/123/name
+/users/123(name)
+/users[123](name)
+(users[123](name))
+```
+Idea should become more clear if we know expected responses:
+| Projection           | Output                                         |
+| ----------           | ------                                         |
+| `/users/123/name`    | `'Alfred'`                                     |
+| `/users/123(name)`   | `{ 'name' : 'Alfred' }`                        |
+| `/users[123](name)`  | `{ 123: { 'name' : 'Alfred' } }`               |
+| `(users[123](name))` | `{ 'users' : { 123: { 'name' : 'Alfred' } } }` |
+
 #Projection kinds
 Projection come in different kinds, each built for it's own purpose.
 Topologically they are all the same, but they can hold different kinds of
