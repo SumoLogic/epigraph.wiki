@@ -52,7 +52,7 @@ RecordModelBranch *-- FieldsTree
 ModelsTree *-- "*" ModelBranch
 FieldBranch *-- ModelsTree
 FieldBranch -- Params
-RecordModelBranch -- Params
+' RecordModelBranch -- Params
 
 hide empty attributes
 hide empty methods
