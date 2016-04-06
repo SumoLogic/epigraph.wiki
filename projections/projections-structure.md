@@ -19,13 +19,20 @@ flavor.
 Two examples of such flavors are request projections that are created at the
 request time, and operation projections that are part of service description
 (IDL). They are the same topologically, i.e. they have the same branching
-points; their payload is, however, different.
+points. Their payload is, however, different.
 
 
 Imagine we have an operation that builds a `FileRecord` with `name` and
 `comments` fields, and for `comments` we support `sort` parameter.  Operation
 projection should capture parameter value model and if it’s mandatory or
-optional, so `PD` will be something like `{model: Model, required: Boolean}`.
+optional, so `PD` will be something like
+```
+{
+  model: Model,
+  required: Boolean
+}
+```
+
 Request projection should capture actual parameter value (if specified), so `PD`
 is simply a data container for parameters.
 
