@@ -1,10 +1,11 @@
 #Overview
 Projections define contracts on data, for instance what kind of data client
-expects from service or what kind of data service expects in the request.
+expects from service or what kind of data service expects in the request as an
+input.
 
 While [schema](schema) already provides a lot of information about data
 structures present in the system, this information is not specific enough in
-many cases. Lets take simple read operation as an example:
+many cases. Lets take a simple read operation as an example:
 ```
 GET /users/123
 ```
@@ -18,7 +19,7 @@ an operation parameter such as
 ```
 /users/123;view=mini
 ```
-which will limit a set of fields for our specific use case.
+which will limit a set of returned fields for our specific use case.
 
 More and more such parameters will emerge as system evolves. Some of them will
 become outdated, unmaintained, inconsistent or inefficient. Solution here is to
@@ -27,7 +28,7 @@ let clients be very specific about what exactly do they want to get back:
 /users/123(id,firstName,lastName)
 ```
 This makes a pretty clear contract on what kind of response client expects from
-the service. This particular kind is called _read projection_.
+the service. This particular kind of contract is called _read projection_.
 
 You can think of read projections as of
 [XPath](https://en.wikipedia.org/wiki/XPath) expressions on top of
@@ -46,7 +47,7 @@ This request could mean:
 - return first name and current company
     - company must be returned as a `CompanyRecord` (not `CompanyId`)
     - company must be resolved asynchronously, so immediate results will contain
-        a `Future[CompanyRecord]`
+        only a `Future[CompanyRecord]`
     - company record must contain company name and small logo URL
 
 Things starting with semicolon such as `;size=small` are called _parameters_ and
@@ -88,6 +89,8 @@ per-key. For example:
 ```
 /users[1,2,3](id,name)
 ```
+Here we're saying that for all three keys we're interested only in `id` and
+`name` fields.
 
 **Advanced discussion:** This choice of a single projection for all keys is what
 people usually expect and it works in most cases but brings asymmetry to the
@@ -114,20 +117,22 @@ Which means that we want some magazine issues:
 - year 1979: Jan and Feb issues, in txt and pdf formats respectively, and
 - year 1980: Nov and Dec issues, in pdf and txt formats respectively
 
-Alternative design is to allow separate per-key projections. Keys can still be
-grouped with the same projection applied, but no matrices for parameters and
-nested keys:
+As you can see, this can quickly become insane. Alternative design is to allow
+separate per-key projections. Keys can still be grouped with the same projection
+applied, but with no need for matrices:
 ```
 /users/[1,2](id,name;capitalize=false)[3](id,name;capitalize=true)
 ```
 (syntax is subject to change). Problems with this approach is that we have to
 repeat (potentially deep) projection for the keys with minimal changes to it,
 plus now it's possible to have different map entries with different fields
-populated, for better or worse.
+populated, for better or worse. Clients processing such heterogeneously shaped
+maps can get very confused, but on the other hand they will be working with
+their own weird request results.
 
 ##Lists
 We don't allow specifying any selectors for lists, i.e. indices. For instance if
-`FolderRecord.items` is a list, then the following is _not_ allowed:
+`FolderRecord.items` is a list, then the following is **not** allowed:
 ```
 /folders/123/items[1,2,100](...)
 ```
@@ -138,8 +143,8 @@ request, what should actual data look like? There are 3 options:
    waste of space
 1. A list with items 1, 2 and 3 populated, original indices can be reconstructed
    by looking at the projection. Very confusing and makes data unusable without
-   this additional 'external' knowledge.
-1. A map with keys 1, 2 and 100 treated as a list. Just use a `Map` then!
+   this additional 'external' knowledge about the projection.
+1. A map with keys 1, 2 and 100 treated as a list. Just use a map then!
 
 Notice that nothing prevents lists from taking parameters, so it's not all bad:
 ```
@@ -150,7 +155,7 @@ Notice that nothing prevents lists from taking parameters, so it's not all bad:
 ##Multi-values
 Multi-values are branching points too, with models being selectors. For example
 if a field supports multiple representations, then you can request one or more
-of those, with separate projections:
+of those, with separate projections for each of them:
 ```
 /users/123(owner:(UserRecord(id,name),LegacyUserRecord(id,oldName)))
 ```
@@ -159,11 +164,17 @@ of those, with separate projections:
 What is the difference between the following requests?
 ```
 /users/123/name
+```
+```
 /users/123(name)
+```
+```
 /users[123](name)
+```
+```
 (users[123](name))
 ```
-Idea should become more clear if we know expected responses:
+Answer should become more clear if we know expected responses:
 
 | Projection           | Output                                         |
 | -------------------- | ---------------------------------------------- |
@@ -183,16 +194,16 @@ moved along the projection as in the examples above, up until the first
 occurrence of multiple selectors.
 
 Data corresponding to the path part of the projection can be removed from the
-responses for some of the protocols, e.g. HTTP. It can be reconstructed back by
-the caller basing on the request projection.
+responses as in the examples above. It can be reconstructed back by the caller
+basing on the request projection.
 
 #Projection kinds
 Projection come in different kinds, each built for it's own purpose.
-Topologically they are all the same, but they can hold different kinds of
+Topologically they are all the same, but they can hold different types of
 information in their nodes. Some examples:
 
 - read request projections, as shown above. They tell what a client wants from
-    an operation. Additional information in the nodes: custom parameters
+    an operation. Additional information in the nodes: parameter values
 - read operation projections. They tell what an operation can build, for
     instance users read operation might be able to build `UserRecord` objects
     with `id`, `firstName` etc fields, but not with `legacyName` field.
@@ -205,7 +216,5 @@ information in their nodes. Some examples:
 
 And so on. _TODO: this should be heavily refined once we get to the actual
 implementation._
-
-
 
 <!--- vim: set spell foldlevel=3: -->

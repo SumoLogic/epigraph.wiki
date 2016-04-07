@@ -2,7 +2,7 @@ _This is a very rough description and is subject to change_
 
 A service is a collection of resources. Every resource has a root resource field
 such as `/users` and a number of operations on it: `READ`, `UPDATE`, `CREATE`
-etc.  All this information contained in the IDL file.
+etc.  All this information is described by the IDL file.
 
 Operation declaration consists of operation type and operation
 [projections](projections) that tells the system:
@@ -16,6 +16,7 @@ Framework guarantees that
 
 - request projection doesn't ask for anything an operation can't build
 - any input data operation implementation receives fits into operation projection
+- all the required parameters are provided and their types are correct
 - operation output is covered by the request projection, any unnecessary data
     will be trimmed away
 
@@ -47,7 +48,7 @@ operations:
                     - name: bestFriend
                       supported types: UserId
 ```
-This is quite verbose but reflects the idea.
+This is quite verbose but shows the idea.
 
 
 <!--- vim: set spell foldlevel=3: -->

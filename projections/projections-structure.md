@@ -1,5 +1,5 @@
 This page shows possible projection structure and is subject to change once
-actual implementation is done. This structure is shared by all the different
+actual implementation is in place. This structure is shared by all the different
 projection kinds. Here's what it looks like:
 
 [[img/projections-structure.png]]
@@ -20,7 +20,6 @@ Two examples of such flavors are request projections that are created at the
 request time, and operation projections that are part of service description
 (IDL). They are the same topologically, i.e. they have the same branching
 points. Their payload is, however, different.
-
 
 Imagine we have an operation that builds a `FileRecord` with `name` and
 `comments` fields, and for `comments` we support `sort` parameter.  Operation

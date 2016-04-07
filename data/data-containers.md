@@ -41,6 +41,7 @@ trait FileRecord {
   def setOwner(schema: Schema[User], owner: User): Unit
 }
 ```
+Typically that's what client code will be dealing with.
 
 #Value containers
 Value containers such as record fields, union tags, map values or list entries
@@ -50,8 +51,8 @@ information:
 1. At the innermost layer there is actual data container such as `RawRecordData`
    or `StringPrimitive`
 1. There is an `Either[Error,Data]` wrapper around it. We support fine-grained
-   errors, and any part of the data tree hold an error.
-1. Then there is a `Future` around it, because services can be asked to resolve
+   errors, and any part of the data tree can hold an error.
+1. Then there is a `Future` around it, because federator can be asked to resolve
    any part of the tree asynchronously
 1. Finally there is `MultiValue` which represents an instance of
    [`MultiType`](schema overview#multi-types). This is a map from representation

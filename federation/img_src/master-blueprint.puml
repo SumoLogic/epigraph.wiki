@@ -1,0 +1,34 @@
+@startsalt
+{
+{T
+ + <size:14>/
+ ++ <size:14>users: Map[UserId,UserRecord]
+ +++ <size:14><color:#D00000>values: UserRecord
+ ++++ <size:14><color:#D00000>id: UserId
+ ++++ <size:14><color:#D00000>name: string
+ ++++ <size:14><color:#D00000>company: Company
+ +++++ <size:14><u><color:#D00000>CompanyId
+ +++++ <size:14><u><color:#00D000>CompanyRecord
+ ++++++ <size:14><color:#00D000>CompanyRecord
+ +++++++ <size:14><color:#00D000>id: CompanyId
+ +++++++ <size:14><color:#00D000>name: string
+ +++++++ <size:14><color:#00D000>ceo: User
+ ++++++++ <size:14><u><color:#00D000>UserId
+ ++++++++ <size:14><u><color:#D00000>values: UserRecord
+ +++++++++ <size:14>...
+ ++ <size:14>companies: Map[CompanyId,CompanyRecord]
+ +++ <size:14><color:#00D000>values: CompanyRecord
+ ++++ <size:14><color:#00D000>id: CompanyId
+ ++++ <size:14><color:#00D000>name: string
+ ++++ <size:14><color:#00D000>ceo: User
+ +++++ <size:14><u><color:#00D000>UserId
+ +++++ <size:14><u><color:#D00000>UserRecord
+ ++++++ <size:14><color:#D00000>id: UserId
+ ++++++ <size:14><color:#D00000>name: string
+ ++++++ <size:14><color:#D00000>company: Company
+ +++++++ <size:14><u><color:#D00000>CompanyId
+ +++++++ <size:14><u><color:#00D000>CompanyRecord
+ ++++++++ <size:14>...
+}
+}
+@endsalt

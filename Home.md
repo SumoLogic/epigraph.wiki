@@ -11,8 +11,8 @@ problems:
     a backward-incompatible change.
 - [Projections](projections) as a structured way of defining both implementation
     and invocation contracts for operations
-- Federation layer automatically providing reach graph APIs on top of
-    domain-specific services
+- [Federation](federation) layer automatically providing reach graph APIs on top
+    of small domain-specific services
 
 And of course a usual set of features:
 
@@ -26,11 +26,13 @@ And of course a usual set of features:
 
 # Overview
 Following sections give a high level picture of system design.
+**TODO:** need more details here.
 
 ## Deployment
-Typical deployment consists of a u number of domain-specific services deployed
-in a cloud, each providing it's own API. On top of them there is a Federator
-service which stitches individual services together to provide graph-like API.
+Typical deployment consists of a u number of domain-specific
+[services](services) deployed in a cloud, each providing it's own API. On top of
+them there is a Federator service which stitches individual services together to
+provide graph-like API for reads.
 
 [[/img/comp.png]]
 
@@ -54,7 +56,8 @@ Service development consists of the following steps:
 
 1. Authoring service [schema](schema). Schema describes domain model objects and
    relationships between them
-1. Compiling schema and generating data transfer object classes
+1. Compiling schema and generating
+   [data transfer object classes](data containers)
 1. Authoring interface definitions for supported operations
 1. Generating implementation stubs
 1. Implementing the stubs
@@ -66,9 +69,6 @@ language.
 
 With federation in the picture everything stays the same, federator merely looks
 like another service which adds nothing to the schema (because it's the sum of
-all federated services schemas) but produces a lot of new, deep operations.
+all federated services schemas) but produces new deep read operations.
 
-<!---
-[[/img/test.png]]
--->
 <!--- vim: set spell foldlevel=3: -->

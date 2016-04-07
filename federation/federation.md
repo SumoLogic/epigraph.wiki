@@ -28,7 +28,7 @@ Given this two operations it should be possible to expand `company` or `ceo`
 fields into full-blown records by invoking corresponding services, and that's
 what federation is doing. It should be able to support queries like
 ```
-/users(1,2,3)(id,name,company:CompanyRecord(id,name,ceo:UserRecord(name)))
+/users[1,2,3](id,name,company:CompanyRecord(id,name,ceo:UserRecord(name)))
 ```
 with effective execution plan.
 
@@ -42,5 +42,42 @@ UserRecord(id, name, company:CompanyId)
 
 [[img/trans.png]]
 
+Such transformer can be built from the `users` read operation if we have just
+one additional bit of knowledge: that map keys and map values in the `users` map
+describe the same entity. This knowledge can be baked into IDL in some way
+**TODO**
+
+Given a set of transformers and a set of root fields such as `/users`,
+`/companies`, `/me` (that require no input to be built) federator can build
+a _master plan_, a big, usually infinitely recursive read operation IDL.
+
+Here's an example given two transformers deduced from our two operations:
+
+[[img/master-blueprint.png]]
+
+Red parts represent `users` transformer, green parts represent `companies`
+transformer, underlined labels show transformation points. Both branches loop
+indefinitely.
+
+Once we overlay user's request
+```
+/users[1,2,3](id,name,company:CompanyRecord(id,name,ceo:UserRecord(name)))
+```
+on top of this master blueprint we roughly get an execution plan.
+
+As another example imagine a `Timestamp` multi-value with two models:
+`TimestampMillis` and `FormattedTimestamp`. And we also have a transformer which
+converts millis to a formatted date, taking optional `format` parameter.  Now
+all the services are free to return time in millis, yet we can ask federator to
+prettify them the way we like.
+
+##Injections
+Such architecture allows one interesting twist: what if we have a transformer
+that takes `User:UserId` and returns same user's twitter account:
+`User:UserRecord(twitter:URL)`? If framework allows to do this even though
+original `UserRecord` schema doesn't contain `twitter` field, then we can have
+third-party operations enriching existing models: every place containing
+a `UserRecord` (and having access to `UserId`) will get an additional injected
+`twitter` field for free, in a completely decoupled way.
 
 <!--- vim: set spell foldlevel=3: -->

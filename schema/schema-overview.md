@@ -1,8 +1,8 @@
 # Domain model
 Almost every system design starts with defining domain models, what do they
-consist of and how they relate to each other. This is the language PMs and
-customers understand and it allows to set up universal dictionary for interfaces
-and implementations. So lets start with a few abstract entities:
+consist of and how they relate to each other. This is the language product
+managers and customers understand and it allows to set up universal dictionary
+for interfaces and implementations. So lets start with a few abstract entities:
 
 [[img/entities.png]]
 
@@ -11,7 +11,7 @@ even binary data like images. We can capture this concept by introducing
 _multi-types_, collections of types that can act as different representations of
 the same entity.
 
-[[img/entities-inheritance.png]]
+[[img/entities-inheritance.png]]<!--- todo: rename-->
 
 # Multi-types
 `User` is a multi-type that can be either `UserId` or `UserRecord`, `File` can
@@ -28,9 +28,9 @@ owner which is a `User`
 
 `owner` field can hold any representation of a `User`, and so it's type should
 naturally be `User`. But what happens when a client asks to fetch a file record
-with name and owner fields without specifying which representation of the owner
-to build? Should we fail or build a random one? This uncertainty can be solved
-by adding one more property to the multi-type, a default type.
+with `name` and `owner` fields without specifying which representation of the
+`owner` to build? Should we fail or build a random one? This uncertainty can be
+solved by adding one more property to the multi-type, a _default type_.
 
 _todo: default type should also be overridable on a per-field basis, either on
 the schema or IDL level. Update this doc when refined_
@@ -40,38 +40,43 @@ a `UserRecord`, and by default it is going to be a `UserId`
 
 Multi-type is a collection of types that can act as different representations of
 the same entity type. This is not always an "is-a" relationship, so we can't
-model it as inheritance, this is more of "can-be".
+model it as inheritance, this is more of "can-be-a".
 
 Instances of multi-types are called _multi-values_ and are modelled as records,
 with field names being type aliases. For example `FileRecord.owner` of type
 `User` can contain
 ```JavaScript
 {
-  'userId' : data
+  'UserId' : data
 }
 ```
 or
 ```JavaScript
 {
-  'userRecord' : data
+  'UserRecord' : data
 }
 ```
 or even both at the same time:
 ```JavaScript
 {
-  'userId' : data,
-  'userRecord' : data
+  'UserId' : data,
+  'UserRecord' : data
 }
 ```
 
 Fields that have multi-types are called _pivotable_.
 
-This feature will be used by the federator, but it also helps to deal with
+# Versioning
+Multi-types will be used by the federator, but they also helps to deal with
 backwards-incompatible changes in the models. Imagine `File.owner` was
 erroneously typed as `UserId` disallowing any representations other than
 `UserId`. Changing it’s type to `UserRecord` would be an incompatible change,
 but making it a `User` with default model of `UserId` won’t break any existing
-clients but will make it pivotable.
+clients but will make it pivotable, so that new clients can start requesting
+new representations of it.
+
+Of course other actions such as removing a field or renaming fields or types are
+still backwards-incompatible and should be avoided.
 
 # Semantic types
 Imagine that `UserId`, `FileId` and `EnterpriseId` are just `long` values. It is
@@ -99,9 +104,10 @@ Framework supports the following type kinds:
     relationship
 - Unions. Like records with tags instead of the fields. Union instances can only
     have exactly one field populated. Unions do not support inheritance.
-- Maps with typed keys and values. Values can't be multi-typed, entries can
+- Maps with typed keys and values. Keys can't be multi-typed, while values can
 - Lists with typed values
-- Multi-types
+- Multi-types such as `User` which are named collections of aliased types that
+    can act as different representations of the same entity
 
 Inheritance is only allowed between record types. Multiple inheritance is
 supported.
@@ -111,13 +117,13 @@ supported.
 # Metadata
 Any user-defined type can have metadata type associated with it. If such
 association is defined then every instance of this type will have a (possibly
-empty) metadata instance associated with it.
+empty) metadata instance along with it.
 
-As an example imagine we're modelling Users service and one of the actions
+As an example imagine we're modelling `Users` service and one of the actions
 returns a list of users. This list can be very big, so we need pagination. Since
-framework doesn't provide any built-in support for pagination we will have to
-model it ourselves, and metadata is the right mechanism for describing
-pagination context:
+framework doesn't provide any built-in pagination support we will have to
+make it ourselves, and metadata is the right mechanism for describing
+pagination context. Consider the following schema:
 <!--- todo replace by real schema example -->
 ```JavaScript
 {
