@@ -63,16 +63,18 @@ Once we overlay user's request
 ```
 /users[1,2,3](id,name,company:CompanyRecord(id,name,ceo:UserRecord(name)))
 ```
-on top of this master blueprint we roughly get an execution plan.
+on top of this master blueprint we roughly get an execution plan: we know which
+operations to call in what order.
 
 As another example imagine a `Timestamp` multi-value with two models:
 `TimestampMillis` and `FormattedTimestamp`. And we also have a transformer which
 converts millis to a formatted date, taking optional `format` parameter.  Now
 all the services are free to return time in millis, yet we can ask federator to
-prettify them the way we like.
+prettify them by converting into formatted dates using any format string we
+like.
 
 ##Injections
-Such architecture allows one interesting twist: what if we have a transformer
+Such architecture enables one interesting trick: what if we have a transformer
 that takes `User:UserId` and returns same user's twitter account:
 `User:UserRecord(twitter:URL)`? If framework allows to do this even though
 original `UserRecord` schema doesn't contain `twitter` field, then we can have
