@@ -1,0 +1,11 @@
+@startsalt
+{
+{T
+ + <size:14>/companies: Map[CompanyId,CompanyRecord]
+ ++ <size:14>values: CompanyRecord
+ +++ <size:14>id: CompanyId
+ +++ <size:14>name: String
+ +++ <size:14>ceo: User(UserId)
+}
+}
+@endsalt
