@@ -46,7 +46,8 @@ operations:
                     - name: firstName
                     - name: lastName
                     - name: bestFriend
-                      supported types: UserId
+                      models:
+                        - name: UserId
 ```
 This is quite verbose but shows the idea.
 
