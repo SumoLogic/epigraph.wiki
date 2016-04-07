@@ -1,0 +1,12 @@
+@startsalt
+{
+{T
+ + <size:14>User
+ ++ <size:14>UserRecord
+ +++ <size:14>id: UserId
+ +++ <size:14>name: String
+ +++ <size:14>company: Company
+ ++++ <size:14>CompanyId
+}
+}
+@endsalt

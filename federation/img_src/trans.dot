@@ -1,0 +1,8 @@
+digraph G {
+  rankdir=LR;
+
+  n1 [shape=none, image="federation/img/tr1-input.png",label=""];
+  n2 [shape=none, image="federation/img/tr1-output.png",label=""];
+
+  n1->n2
+}

@@ -5,7 +5,8 @@
  ++ <size:14>values: UserRecord
  +++ <size:14>id: UserId
  +++ <size:14>name: String
- +++ <size:14>company: Company(CompanyId)
+ +++ <size:14>company: Company
+ ++++ <size:14>CompanyId
 }
 }
 @endsalt
