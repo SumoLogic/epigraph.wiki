@@ -22,7 +22,7 @@ Framework guarantees that
 Hypothetical IDL example:
 ```yaml
 name: Users service
-root field: users, Map[UserId,User]
+root field: users, Map[UserId,UserRecord]
 doc: Some short doc here
 operations:
   - type: read
@@ -34,24 +34,20 @@ operations:
           type: string
           required: false
       models:
-        - name: Map[UserId,User]
+        - name: Map[UserId,UserRecord]
           projection:
             keys: required
             values:
-              models:
-                - name: User
-                  supported types:
-                    - name: UserRecord
-                      isDefault: true
-                      projection:
-                        fields:
-                          - name: id
-                          - name: firstName
-                          - name: lastName
-                          - name: bestFriend
-                            model: UserId
+              - model: UserRecord
+                projection:
+                  fields:
+                    - name: id
+                    - name: firstName
+                    - name: lastName
+                    - name: bestFriend
+                      supported types: UserId
 ```
-This is too verbose but reflects the idea.
+This is quite verbose but reflects the idea.
 
 
 <!--- vim: set spell foldlevel=3: -->

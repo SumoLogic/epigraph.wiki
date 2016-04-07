@@ -1,0 +1,11 @@
+@startsalt
+{
+{T
+ + /users: Map[UserId,UserRecord]
+ ++ values: UserRecord
+ +++ id: UserId
+ +++ name: String
+ +++ company: CompanyId
+}
+}
+@endsalt
