@@ -1,0 +1,131 @@
+digraph G {
+  compound=true;
+  rankdir=LR;
+
+  subgraph clusterCore {
+    label = "Scala Framework implementation";
+
+    subgraph clusterTypes {
+      label = "Types"
+      genTypes [label="Generic" style=filled fillcolor=yellow];
+      rawTypes [label="Raw" style=filled fillcolor=yellow];
+    }
+
+    subgraph clusterData {
+      label = "Data containers"
+      genData [label="Generic"];
+      rawData [label="Raw"];
+      safeData [label="Safe"];
+    }
+
+    dataSer [label="Data serialization"];
+
+    schemaCompiler [label="Schema compiler"];
+
+    fed [label="Federator"];
+
+    http [label="HTTP endpoint"];
+
+    subgraph clusterProj {
+      label = "Projections"
+      genProj [label="Generic"];
+      rawProj [label="Raw"];
+      safeProj [label="Safe"];
+      opFavors [label="Projection flavors" style="dashed"];
+      projParser [label="Projection parsers"];
+    }
+
+    subgraph clusterSvc {
+      label = "Operations and Services"
+      ops [label="Operations:\nGeneric, Read,\nUpdate, Create,\nDelete, Custom"]
+      idl [label="IDL"]
+      svcBase [label="Service impl.\nbase classes"]
+      cltBase [label="Client base classes"]
+    }
+  }
+
+  subgraph clusterTooling {
+    label = "Tooling"
+
+    subgraph clusterIdea {
+      label = "IntelliJ Plugins"
+      schemaPlugin [label="Schema" style=filled fillcolor=yellow];
+      dataPlugin [label="Data"];
+      projPlugin [label="Projections"];
+      idlPlugin [label="IDL"];
+    }
+
+    subgraph clusterCodegen {
+      label = "Codegen"
+      rank=TB;
+
+      safeDataGen [label="Safe data\ncontainers"]
+      safeProjGen [label="Safe projections" style="dashed"]
+      svcGen [label="Server stubs"]
+      cltGen [label="Client stubs"]
+    }
+
+    docGen [label="Docs generator"]
+    opsBrowser [label="Schema/Operations\nexplorer"]
+  }
+
+  subgraph clusterOtherLang {
+    label = "Other language(s) support"
+
+    otherTypes [label = "Types"]
+    otherData [label = "Data containers"]
+    // otherSchemaCompiler  [label="(Simplified)\nSchema compiler"]
+    otherProj [label = "Projections"]
+    otherDataSer [label = "Data serialization"]
+    otherStubGen [label = "Service/Client\nstubs+gen"]
+    otherIdl [label="IDL"]
+  }
+
+  rawTypes->genTypes
+  genData->genTypes [lhead=clusterTypes ltail=clusterData]
+  rawData->genData
+  safeData->genData
+
+  dataSer->rawTypes
+  dataSer->rawData
+
+  schemaCompiler->rawTypes
+  schemaCompiler->dataSer
+  schemaCompiler->rawData
+  schemaCompiler->safeData [style="dashed"]
+
+  genProj->genTypes [lhead=clusterTypes ltail=clusterProj]
+
+  rawProj->genProj
+  rawProj->rawTypes [lhead=clusterTypes ltail=clusterProj]
+  rawProj->rawData [lhead=clusterData ltail=clusterProj]
+
+  safeProj->genProj
+
+  schemaPlugin->dataPlugin
+  dataPlugin->rawData [lhead=clusterCore ltail=clusterIdea]
+  projPlugin->schemaPlugin
+  projPlugin->dataPlugin
+  idlPlugin->projPlugin
+
+  ops->genProj [lhead=clusterProj ltail=clusterSvc]
+  ops->genTypes [lhead=clusterTypes ltail=clusterSvc]
+  ops->genData [lhead=clusterData ltail=clusterSvc]
+  svcBase->ops
+  cltBase->ops
+
+  fed->genTypes [lhead=clusterTypes]
+  fed->genData [lhead=clusterData]
+  fed->genProj [lhead=clusterProj]
+
+  http->fed
+  http->projParser
+  http->svcBase [lhead=clusterSvc]
+  http->dataSer
+
+  safeDataGen->schemaCompiler [lhead=clusterCore ltail=clusterCodegen]
+  safeDataGen->safeProjGen [style=invisible dir=none] // for better layout
+  svcGen->cltGen [style=invisible dir=none] // for better layout
+
+  otherProj->svcGen [lhead=clusterCodegen ltail=clusterOtherLang]
+}
