@@ -57,8 +57,12 @@ Resolution of reference `R` depends on if it's a sequence of fragments
 `n1.n2...T` or just one fragment `T`.
 
 If `R` is just a single fragment like `Baz`, then namespace prefix set consists
-of current file's namespace and all star imports, and suffix is just `R`.
-// TODO and built-in namespace(s): epigraph.types.* epigraph.schema.*
+of:
+- current file's namespace
+- all star imports
+- all imports such that their last segment is `R`, with last segment removed
+- standard namespaces: `epigraph.types.*` and `epigraph.schema.*`
+Suffix is just `R`.
 
 If `R` contains multiple fragments starting with `n1`, then prefix set is
 a union of all prefix imports such that their last segment is `n1`, with last
