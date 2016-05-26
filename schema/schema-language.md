@@ -69,4 +69,12 @@ a union of all prefix imports such that their last segment is `n1`, with last
 segment removed. Search suffix is again `R`.
 // TODO this time built-in namespaces are not included
 
+# Inheritance
+Type `A` inherits type `B` if they are of the same kind and one of the following
+is true:
+- `A` extends `B`
+- `B` supplements `A`
+- `A` is a member of a vartype `V` and `B` supplements `V`
+- `A` inherits `T`, and `T` inherits `B` (transitivity)
+
 <!--- vim: set spell foldlevel=3: -->
