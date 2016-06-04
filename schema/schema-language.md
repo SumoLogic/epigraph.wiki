@@ -74,7 +74,7 @@ Type `A` inherits type `B` if they are of the same kind and one of the following
 is true:
 - `A` extends `B`
 - `B` supplements `A`
-- `A` is a member of a vartype `V` and `B` supplements `V`
+- ~~`A` is a member of a vartype `V` and `B` supplements `V`~~
 - `A` inherits `T`, and `T` inherits `B` (transitivity)
 
 <!--- vim: set spell foldlevel=3: -->
