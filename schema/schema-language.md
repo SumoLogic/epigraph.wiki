@@ -66,6 +66,7 @@ If `R` contains multiple fragments starting with `n1`, then prefix list is:
 - explicit such that their last segment is `n1`
 - ~~implicit imports ending with `n1`~~
 - `n1`
+
 Suffix is `R` with first segment removed.
 
 Resolution procedure then goes over all prefixes in the list (order matters!),
