@@ -57,17 +57,20 @@ Resolution of reference `R` depends on if it's a sequence of fragments
 
 If `R` is just a single fragment like `Baz`, then namespace prefix list consists
 of:
-- explicit imports such that their last segment is `R`
-- implicit (standard) imports ending with `R`, for example `epigraph.R`
-- current file's namespace
-Suffix is `null`, so prefix list is already a list of candidate FQNs.
+- explicit imports such that their last segment is `R`, with last segment
+    removed
+- implicit (standard) imports ending with `R`, for example `epigraph.R`, with
+    last segment removed (i.e. currently this is just `epigraph`)
+- current namespace
+
+Suffix is `R`.
 
 If `R` contains multiple fragments starting with `n1`, then prefix list is:
-- explicit such that their last segment is `n1`
-- ~~implicit imports ending with `n1`~~
-- `n1`
+- explicit such that their last segment is `n1`, with last segment removed
+- ~~implicit imports ending with `n1`, with last segment removed~~
+- empty (root) namespace
 
-Suffix is `R` with first segment removed.
+Suffix is `R`.
 
 Resolution procedure then goes over all prefixes in the list (order matters!),
 appends suffix to each of them and checks if resulting FQN is an actual type
