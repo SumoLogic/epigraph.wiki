@@ -43,7 +43,7 @@ import epigraph.Double
 import epigraph.Boolean
 ```
 
-See [References implementation] for more details.
+See [References implementation](References implementation) for more details.
 
 ## Reference resolution algorithm
 Resolution algorithm works by first building a set of namespace prefixes to search
