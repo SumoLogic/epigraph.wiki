@@ -44,10 +44,13 @@ import epigraph.Boolean
 ```
 
 ## Reference resolution algorithm
-Resolution algorithm works by building a set of namespace prefixes to search
-plus a suffix to append to them. For example if prefixes are `p1.p2` and `p3.p4`
+Resolution algorithm works by first building a set of namespace prefixes to search
+plus a suffix to append to them. These two data structures are later used for
+actual reference resolution and for autocompletion (in case of IDEA plugin).
+
+For example if resulting prefixes are `p1.p2` and `p3.p4`
 and suffix is `p5.P` then `p1.p2.p5.P` and `p3.p4.p5.P` fully-qualified names
-will be the final candidates.
+will be the final resolution candidates.
 
 Resolution of reference `R` depends on if it's a sequence of fragments
 `n1.n2...T` or just one fragment `T`.
