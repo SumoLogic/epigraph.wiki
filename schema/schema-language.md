@@ -90,8 +90,9 @@ nothing but the current namespace, so it's not of much use. Completion options
 have to be calculated from scratch:
 - for all imports (including standard imports) that point to specific types (and
     not to namespaces): add short type names
-- add all top-level namespaces
-- add all short type names from the current namespace
+- all types from standard imports
+- all top-level namespaces
+- all short type names from the current namespace
 
 # Inheritance
 Type `A` inherits type `B` if they are of the same kind and one of the following
