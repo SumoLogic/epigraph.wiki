@@ -123,12 +123,12 @@ Effective type is the most specific type of the linearized tail, `C121` in this 
 
 Linearization algorithm is essentially depth-first traversal without backtracking:
 
-1. init: set `tailsList = []`
+1. init: set `linearizedTails = []`
 1. given a list of tails `T1...Tn` and type `X` find first tail `Ti` such that type `X` is `Ti` or is a subtype of `Ti`
     - if such tail can't be found: stop
-    - else `tailsList.add(Ti)`. If `Ti` defines (recursive) tails `K1..Km` then repeat step 2 for them.
+    - else `linearizedTails.add(Ti)`. If `Ti` defines (recursive) tails `K1..Km` then repeat step 2 for them.
 
-In the end `tailsList` will contain linearized tails and it's last element will be the effective type.
+In the end `linearizedTails` will contain linearized tails and it's last element will be the effective type.
 
 Notice that since first match wins, order of arguments matters a lot here. They must be sorted from most to least specific. For example `~(Foo(a),Foo(b))` should be linearized to `~Foo(a)`, not `~Foo(b)` or `~Foo(a,b)`. 
 
