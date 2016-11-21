@@ -122,6 +122,7 @@ If data type extends `C121`, then linearized tail is `~A1~B12~C121`, the rest is
 Effective type is the most specific type of the linearized tail, `C121` in this case.
 
 Linearization algorithm is essentially depth-first traversal without backtracking:
+
 1. init: set `tailsList = []`
 1. given a list of tails `T1...Tn` and type `X` find first tail `Ti` such that type `X` is `Ti` or is a subtype of `Ti`
     - if such tail can't be found: stop
