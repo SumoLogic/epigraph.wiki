@@ -145,7 +145,7 @@ together with the effective type
 ```
 processVarData(type: DataType, data:Data, projections:List[VarProjection]) {
   allTails = projections.map(_.tails).flatten // collect all tails into a single list
-  linearizedTails = linearizeTails(data.type, allTails) // sorted from most to least specific, eg [C121,B12,A1]
+  linearizedTails = reverse(linearizeTails(data.type, allTails)) // sorted from most to least specific, eg [C121,B12,A1]
 
   effectiveType = linearizeTails.isEmpty ? type : linearizeTails.head.type // `data` is now treated as if being of this type
   effectiveProjections = linearizeTails ++ projections // top-level projections are least specific and go to the end
