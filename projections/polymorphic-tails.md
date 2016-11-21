@@ -150,7 +150,7 @@ processVarData(type: DataType, data:Data, projections:List[VarProjection]) {
   effectiveType = linearizeTails.isEmpty ? type : linearizeTails.head.type // `data` is now treated as if being of this type
   effectiveProjections = linearizeTails ++ projections // top-level projections are least specific and go to the end
 
-  processedTags: List[Tag] = []
+  processedTags: Set[Tag] = []
 
   foreach projection in effectiveProjections: {
     foreach tag in projection unless processedTags contains tag : {
@@ -187,7 +187,7 @@ Note that
 Algorithm is similar to var processing, but without linearization step.
 ```
 processRecordModelData(type: RecordType, data: RecordDatum, projections: List[RecordModelProjection]) {
-  processedFields: List[Field] = []
+  processedFields: Set[Field] = []
 
   foreach projection in projections {
     foreach field in projection unless processedFields contains field : {
