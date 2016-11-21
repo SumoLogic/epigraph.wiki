@@ -129,6 +129,8 @@ Linearization algorithm is essentially depth-first traversal without backtrackin
 
 In the end `tailsList` will contain linearized tails and it's last element will be the effective type.
 
+Notice that since first match wins, order of arguments matters a lot here. They must be sorted from most to least specific. For example `~(Foo(a),Foo(b))` should be linearized to `~Foo(a)`, not `~Foo(b)` or `~Foo(a,b)`. 
+
 ### Data processing
 All the data processing functions now receive lists of projections instead of singular projection. Elements are
 sorted from most specific to least specific and should be processed in that order. Projection items (fields, tags, keys)
