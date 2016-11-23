@@ -53,7 +53,7 @@ operation projection is
 Then the following request projections are valid:
 - `(foo)` : no tails
 - `(foo)~Bar(bar)` : single tail. `foo` is always included, `bar` is included if actual type is a (sub)type of `Bar`
-- `(foo)~Bar(bar)~Baz(baz)` : recursive tail. Works as previous one, but `baz` is included in addition to `bar` if 
+- `(foo)~Bar(bar)~Baz(baz)` : recursive tail. Works as previous one, but `baz` is included in addition to `bar` if
     data is a `Baz`
 - `(foo)~Baz(bar,baz)` : still valid, but this time `bar` will only be included if data is `Baz`
 
@@ -62,13 +62,27 @@ Notice the last case, it works because full version of the operation projection 
 (foo)~Bar(foo,bar)~Baz(foo,bar,baz)
 ```
 
-More examples of operation projection expansions:
+## Normalized projections
+While polymorphic tails may be expressive and compact for expressing requests or operation capabilities,
+they could be hard to work with when implementing a service. There are two ways to deal with it: either using normalized
+projections, or properly structuring the code to work with the original projections.
+
+This section describes normalized view, and later sections describe proper pattern for processing projections as is.
+
+Normalized projections allow to easily understand what do they look like for a specific type. For example,
+`(foo)~Bar(bar)` normalized for type `Bar` becomes `(foo,bar)`, without any polymorphic tails. In Java implementation
+such transformation is performed by `GenVarProjection.normalizedForType(Type)` method.
+
+Projections constructed by parsers (from IDL or from request URLs) are fully normalized, or normalized for all possible
+types. For every supported type `T` there is a tail of this type which contains projection normalized for `T`. Some
+examples of fully normalized projections:
 ```
 (foo)~Bar(bar(q))~Baz(bar(w))            ->  (foo)~Bar(..)~Baz(bar(q, w))
 (foo)~Bar(bar(q)~X(x))~Baz(bar(w)~Y(y))  ->  (foo)~Bar(..)~Baz(bar(q, w)~(X(x),Y(y)))
 (foo)~Bar(bar(q)~X(x))~Baz(bar(w)~X(y))  ->  (foo)~Bar(..)~Baz(bar(q, w)~X(x,y))
 ```
-
+It's easy to see that `normalizedForType(T)` for such projections is very simple: if there exists a tail of type `T`
+then use it, otherwise use projection itself (without tails).
 
 ## Data processing pattern
 
