@@ -53,13 +53,13 @@ operation projection is
 Then the following request projections are valid:
 - `(foo)` : no tails
 - `(foo)~Bar(bar)` : single tail. `foo` is always included, `bar` is included if actual type is a (sub)type of `Bar`
-- `(foo)~Bar(bar)~Baz(baz)` : recursive tail. Works as previous one, but `baz` is included in addition to `bar` if
+- `(foo)~Bar(bar)~Baz(baz)` : nested tail. Works as previous one, but `baz` is included in addition to `bar` if
     data is a `Baz`
-- `(foo)~Baz(bar,baz)` : still valid, but this time `bar` will only be included if data is `Baz`
+- `(foo)~Baz(bar, baz)` : still valid, but this time `bar` will only be included if data is a `Baz`
 
-Notice the last case, it works because full version of the operation projection is
+Notice the last case, it works because operation projection is equivalent to the following full version
 ```
-(foo)~Bar(foo,bar)~Baz(foo,bar,baz)
+(foo)~Bar(foo, bar)~Baz(foo, bar, baz)
 ```
 
 ## Normalized projections
@@ -70,19 +70,19 @@ projections, or properly structuring the code to work with the original projecti
 This section describes normalized view, and later sections describe proper pattern for processing projections as is.
 
 Normalized projections allow to easily understand what do they look like for a specific type. For example,
-`(foo)~Bar(bar)` normalized for type `Bar` becomes `(foo,bar)`, without any polymorphic tails. In Java implementation
+`(foo)~Bar(bar)` normalized for type `Bar` becomes just `(foo, bar)`. In Java implementation
 such transformation is performed by `GenVarProjection.normalizedForType(Type)` method.
 
 Projections constructed by parsers (from IDL or from request URLs) are fully normalized, or normalized for all possible
 types. For every supported type `T` there is a tail of this type which contains projection normalized for `T`. Some
 examples of fully normalized projections:
 ```
-(foo)~Bar(bar(q))~Baz(bar(w))            ->  (foo)~Bar(..)~Baz(bar(q, w))
-(foo)~Bar(bar(q)~X(x))~Baz(bar(w)~Y(y))  ->  (foo)~Bar(..)~Baz(bar(q, w)~(X(x),Y(y)))
-(foo)~Bar(bar(q)~X(x))~Baz(bar(w)~X(y))  ->  (foo)~Bar(..)~Baz(bar(q, w)~X(x,y))
+(foo)~Bar(bar(q))~Baz(bar(w))            ->  (foo)~(Bar(bar(q))~Baz(bar(q, w)), Baz(bar(q, w)))
+(foo)~Bar(bar(q)~X(x))~Baz(bar(w)~Y(y))  ->  (foo)~(Bar(..)~Baz(..), ~Baz(bar(q, w)~(X(x), Y(y))))
+(foo)~Bar(bar(q)~X(x))~Baz(bar(w)~X(y))  ->  (foo)~(Bar(..)~Baz(..), ~Baz(bar(q, w)~X(x, y)))
 ```
-It's easy to see that `normalizedForType(T)` for such projections is very simple: if there exists a tail of type `T`
-then use it, otherwise use projection itself (without tails).
+It's easy to see that `normalizedForType(T)` implementation for such fully normalized projections is very simple:
+if there exists a tail of type `T` then use it, otherwise use projection itself (without tails).
 
 ## Data processing pattern
 
@@ -144,7 +144,8 @@ Linearization algorithm is essentially depth-first traversal without backtrackin
 
 In the end `linearizedTails` will contain linearized tails and it's last element will be the effective type.
 
-Notice that since first match wins, order of arguments matters a lot here. They must be sorted from most to least specific. For example `~(Foo(a),Foo(b))` should be linearized to `~Foo(a)`, not `~Foo(b)` or `~Foo(a,b)`. 
+Notice that since first match wins, order of arguments matters a lot here. They must be sorted from most to least
+specific. For example `~(Foo(a), Foo(b))` should be linearized to `~Foo(a)`, not `~Foo(b)` or `~Foo(a, b)`.
 
 ### Data processing
 All the data processing functions now receive lists of projections instead of singular projection. Elements are
