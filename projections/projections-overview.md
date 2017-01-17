@@ -3,26 +3,27 @@ Projections define contracts on data, for instance what kind of data client
 expects from service or what kind of data service expects in the request as an
 input.
 
-While [schema](schema) already provides a lot of information about data
-structures present in the system, this information is not specific enough in
-many cases. Lets take a simple read operation as an example:
+While type declarations in the [schema](schema) already provide a lot of
+information about data structures present in the system, this information is
+not specific enough in many cases. Lets take a simple read operation as an
+example:
 ```
 GET /users/123
 ```
 It is reasonable to expect that this operation returns some kind of
 a `UserRecord`, with all or some of it's fields populated. We don't know which
-fields exactly are going to be present without reading operation documentation.
-This is going to work well enough until some other client will need another set
-of fields, which can be narrower (for performance reasons), or wider, depending
-on the use case. Typical solution to this is to introduce another operation or
-an operation parameter such as
+fields exactly are going to be present without reading operation documentation
+or trying it out.  This is going to work well enough until some other client
+will need another set of fields, which can be narrower (for performance
+reasons), or wider, depending on the use case. Typical solution to this is to
+introduce another operation or an operation parameter such as
 ```
 /users/123;view=mini
 ```
 which will limit a set of returned fields for our specific use case.
 
 More and more such parameters will emerge as system evolves. Some of them will
-become outdated, unmaintained, inconsistent or inefficient. Solution here is to
+become outdated, unmaintained, inconsistent or inefficient. Proposed solution is to
 let clients be very specific about what exactly do they want to get back:
 ```
 /users/123(id,firstName,lastName)
@@ -35,7 +36,7 @@ You can think of read projections as of
 [data](data containers). If schema defines the whole universe of all possible
 data graphs, projections carve specific sub-shapes out of it.
 
-Projections can be recursive (even indefinitely), contain parameters, directives
+Projections can be recursive (even indefinitely), contain parameters, annotations
 and projection-kind-specific data. Here's a more involved example:
 ```
 /users/123;auth=XXX(firstName,company:CompanyRecord!async=true(name,logo;size=small))
@@ -52,7 +53,8 @@ This request could mean:
 
 Things starting with semicolon such as `;size=small` are called _parameters_ and
 are passed to the operation implementation. Things that start with a bang such
-as `!async=true` are called _directives_ and are processed by the framework.
+as `!async=true` are called _annotations_ and are usually processed by the
+framework.
 
 URL-like syntax used so far is just an example of how projections can be
 encoded, their real state is represented by a tree of projection building
@@ -152,12 +154,12 @@ Notice that nothing prevents lists from taking parameters, so it's not all bad:
 /folders/123/items;start=100;count=100(...)
 ```
 
-##Multi-values
-Multi-values are branching points too, with models being selectors. For example
+##Var-types
+Var-types are branching points too, with model aliases being selectors. For example
 if a field supports multiple representations, then you can request one or more
 of those, with separate projections for each of them:
 ```
-/users/123(owner:(UserRecord(id,name),LegacyUserRecord(id,oldName)))
+/users/123(owner:(`record`(id,name),legacyRecord(id,oldName)))
 ```
 
 #Path transition point

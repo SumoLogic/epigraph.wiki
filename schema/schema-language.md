@@ -1,4 +1,19 @@
-_This is a draft page filled as we go with the language implementation_
+_This is a draft page filled as we go with the language implementation. The
+ultimate source of truth for the syntax is `schema.bnf`._
+
+# Overview
+Epigraph schema files have an `.epigraph` extension and consist of a namespace
+declaration followed by imports followed by type and resource declarations.
+
+# Namespace declaration
+Namespace declaration is mandatory and consists of a `namespace` keyword
+followed by a fully-qualified namespace. Fully-qualified namespace is a list of
+dot-separated namespace names forming a hierarchy, similar to Java packages.
+Namespace names must be lower-cased.
+
+Namespaces are used to organize types and resources into logical groups. They
+may also be translated by the code generators into appropriate language
+constructs such as packages.
 
 #Imports
 There are two kinds of imports: namespace imports and single type imports.
@@ -18,8 +33,8 @@ import foo.bar.Baz
 import qux.Baz // clash!
 ```
 
-Namespace import brings given namespace into scope, so that namespace prefix can
-be omitted:
+Namespace import brings given namespace into the scope, so that namespace prefix
+can be omitted:
 ```
 import foo.bar
 
@@ -59,8 +74,6 @@ is true:
 - `B` supplements `A`
 - ~~`A` is a member of a vartype `V` and `B` supplements `V`~~
 - `A` inherits `T`, and `T` inherits `B` (transitivity)
-
-# Polymorphic types
 
 # Abstract and final type members
 

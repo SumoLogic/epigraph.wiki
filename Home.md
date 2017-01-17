@@ -1,35 +1,38 @@
 # Intro
-*bla bla framework bla bla platform bla bla SOA*
+Epigraph is a framework for building and consuming services. It's main
+philosophy is that services should be simple, decoupled from each other, usually
+describing only single functional domain. Service APIs should be minimal yet
+flexible, with clients having a lot of run-time flexibility over describing what
+exactly an operation should do. Services should be glued together using
+federation layer which connects them into one big graph of data.
 
-This framework has a number of unique features aimed at resolving real world
-problems:
+Framework has a number features designed to help with these goals:
 
-- Expressive [domain model](schema) language. We have semantic types,
-    inheritance, metadata support, validation etc
-- [Multi-values](schema overview#multi-types) as a way to better support
+- Expressive [domain model](schema) language. It supports semantic types,
+  multiple inheritance, metadata and custom attributes
+- [Variable types](schema overview#var-types) as a way to better support
     versioning and data federation.  Changing field type is no longer
-    a backward-incompatible change.
+    a backward-incompatible change
 - [Projections](projections) as a structured way of defining both implementation
     and invocation contracts for operations
-- [Federation](federation) layer automatically providing reach graph APIs on top
+- [Federation](federation) layer automatically providing rich graph APIs on top
     of small domain-specific services
 
 And of course a usual set of features:
 
-- Language agnostic [schema](schema) and operation interface definitions
+- Language agnostic
 - Pluggable wire protocols
 - full CRUD support plus custom actions
 - Bulk operations with partial failures support
 - REST-like HTTP interface
 - Asynchronous client bindings
-- ... and much more!
 
 # Overview
 Following sections give a high level picture of system design.
 **TODO:** need more details here.
 
 ## Deployment
-Typical deployment consists of a u number of domain-specific
+Typical deployment consists of a number of domain-specific
 [services](services) deployed in a cloud, each providing it's own API. On top of
 them there is a Federator service which stitches individual services together to
 provide graph-like API for reads.
@@ -46,29 +49,25 @@ provide rich APIs, they focus on their own business and provide only minimal
 information about external relations in the form of IDs, URNs or any other
 link format.
 
-Clients such as GUI can get access to the whole graph of objects provided by all
-of the services thanks to the Federator, which knows how to traverse the links
+Clients such as UI can get access to the whole graph of objects provided by all
+of the services via federation layer, which knows how to traverse the links
 between different kinds of objects.  This knowledge is based on the individual
 services API declarations.
 
 ## Development
 Service development consists of the following steps:
 
-1. Authoring service [schema](schema). Schema describes domain model objects and
-   relationships between them
-1. Compiling schema and generating
-   [data transfer object classes](data containers)
-1. Authoring interface definitions for supported operations
-1. Generating implementation stubs
+1. Authoring service [schema](schema). Schema describes domain model objects,
+   relationships between them and service APIs
+1. Compiling schema and generating [data container classes](data containers) and
+   service implementation stubs
 1. Implementing the stubs
 
 [[/img/dev-cycle-overview.png]]
 
-Clients generate DTOs from schema and client bindings from IDL for their target
-language.
+Clients generate data containers and client bindings from schema.
 
 With federation in the picture everything stays the same, federator merely looks
-like another service which adds nothing to the schema (because it's the sum of
-all federated services schemas) but produces new deep read operations.
+like another service which adds deep read operations to another services.
 
 <!--- vim: set spell foldlevel=3: -->
