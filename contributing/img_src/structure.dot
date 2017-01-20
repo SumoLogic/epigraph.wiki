@@ -1,0 +1,16 @@
+digraph G {
+  edge [arrowhead=empty]
+  rankdir=BT
+
+  "jar-mavenizer-plugin"
+  "light-psi"
+  "java"
+  scala
+  compiler
+  "maven-plugin"
+  "gradle-plugin"
+  tests
+  "idea-plugin"
+
+  "light-psi" -> "jar-mavenizer-plugin" [ label="mvn" ]
+}

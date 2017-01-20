@@ -14,5 +14,12 @@ Epigraph project consists of the following groups:
     - Depends on `compiler`
 - `gradle-plugin`. Gradle plugin for compiling schema files
     - Depends on `compiler`
+- `tests`. Test schemas and services.
+    - Depends on `maven-plugin` or `gradle-plugin`
+- `idea-plugin`.
+    - Depends on `java` for data structures and parsers, but must not depend on
+        `light-psi`, see below for details.
+
+[[/img/structure.png]]
 
 <!--- vim: set spell foldlevel=3: -->
