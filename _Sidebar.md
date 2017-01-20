@@ -10,3 +10,4 @@
 - [Federation](federation)
 - Contributing
     - [Building](building)
+    - [Project structure](project structure)
