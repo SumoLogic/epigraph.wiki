@@ -20,6 +20,6 @@ Epigraph project consists of the following groups:
     - Depends on `java` for data structures and parsers, but must not depend on
         `light-psi`, see below for details.
 
-[[/img/structure.png]]
+[[img/structure.png]]
 
 <!--- vim: set spell foldlevel=3: -->
