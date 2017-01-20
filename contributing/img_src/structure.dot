@@ -5,7 +5,6 @@ digraph G {
   "jar-mavenizer-plugin"
   "light-psi"
   "java"
-  scala
   compiler
   "maven-plugin"
   "gradle-plugin"
@@ -13,4 +12,11 @@ digraph G {
   "idea-plugin"
 
   "light-psi" -> "jar-mavenizer-plugin" [ label="mvn" ]
+  java -> "light-psi"
+  compiler -> java
+  "maven-plugin" -> compiler
+  "gradle-plugin" -> compiler
+  tests -> "maven-plugin" [ label="mvn" ]
+  tests -> "gradle-plugin" [ label="gradle" ]
+  "idea-plugin" -> java [ label="but not light-psi" ]
 }
