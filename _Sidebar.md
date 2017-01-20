@@ -8,3 +8,5 @@
     - [Structure](projections structure)
 - [Services](services)
 - [Federation](federation)
+- Contributing
+    - [Building](building)
