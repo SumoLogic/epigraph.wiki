@@ -10,5 +10,5 @@
 - [Federation](federation)
 - Contributing
     - [Building](building)
-    - [IntelliJ project setup](intellij-setup)
+    - [IntelliJ project setup](intellij setup)
     - [Project structure](project structure)
