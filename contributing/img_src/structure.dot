@@ -16,6 +16,7 @@ digraph G {
   compiler -> java
   "maven-plugin" -> compiler
   "gradle-plugin" -> compiler
+  tests -> java
   tests -> "maven-plugin" [ label="mvn" ]
   tests -> "gradle-plugin" [ label="gradle" ]
   "idea-plugin" -> java [ label="but not light-psi" ]

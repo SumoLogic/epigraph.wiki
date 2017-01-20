@@ -39,21 +39,13 @@ gradle :idea-plugin:buildPlugin
 Then install from zip found in `idea-plugin/build/distributions`
 
 ## Importing Maven project
-- On new welcome screen: `Import project`
-- Navigate to the checked out project
-- `Import project from external model`, select `Maven`
-- On `Import Project` screen:
-    - Check `Import Maven projects automatically`
-    - Check `Create module groups for multi-module Maven projects`
-    - Add `epigraph` to `Dependency types`
-- Select all profiles except `idea-plugin`
-- When selecting SDK: ensure Java 8 is used
-- After importing: enable `light-psi-dependent` profile in the `Maven Projects`
-    tool window
+- On new welcome screen: `Open`
+- Navigate to checked out project
+- Press `Reimport All Maven Projects` button in the `Maven Projects` tool window
 
 ## Importing Gradle project
 - On new welcome screen: `Import project`
-- Navigate to the checked out project
+- Navigate to checked out project
 - `Import project from external model`, select `Gradle`
 - On `Import Project` screen:
     - Check `Use auto-import`
