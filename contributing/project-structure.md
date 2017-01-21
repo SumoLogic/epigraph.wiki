@@ -43,7 +43,7 @@ two.
 In order to solve this problem generated code was moved into it's own folder,
 `java/schema-parser-common`. IDEA plugin includes it at the source level and
 uses PSI classes bundled with IntelliJ platform. Standalone `java/schema-parser`
-copies it to `$buildDir/generated-sources` and depends on `light-psi`.
+includes it at the source level too and depends on `light-psi`.
 
 # Schema compiler and psi-parsers
 psi-parsers are responsible for processing PSI trees built by parsers and
