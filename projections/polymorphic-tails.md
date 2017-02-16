@@ -3,7 +3,7 @@
 Since Epigraph type system supports polymorphism, there must be a way to change object projection depending on
 what type it actually is, similar to type-based pattern matching.
 
-Polymorphic tails is a mechanism to to this. They are lists of type handling specifications attached to var types and
+Polymorphic tails is a mechanism to to this. They are lists of type handling specifications attached to types and
 allow to elaborate how corresponding value must be processed if it happens to be of some specific type.
 
 For example `(a,b)~C(d)` request projection tells to include fields `a` and `b`, but if data is of type `C` (or a
@@ -16,12 +16,12 @@ Multiple tail projections can be specified. For instance request projection
 tells that
 - tags `id` and `record` should be returned
 - `record` model should include field `a`
-- if actual data instance is a subtype of `B`, then `record` should also include field `b`
-- else if actual data instance is a subtype of `C`, then `record` should also include `c`
+- if actual data instance is a (sub)type of `B`, then `record` should also include field `b`
+- else if actual data instance is a (sub)type of `C`, then `record` should also include `c`
 
 Notice that only one of `B` or `C` can win. Even if actual instance happen to be of some type `D` which extends
 both `B` and `C`, then only `B` branch will be taken into account since it comes first.
-This makes sense if polymorphic tails are treated as type-based pattern matching.
+This makes sense if polymorphic tails are viewed as type-based pattern matching.
 
 Tails may also be recursive, for example
 ```
@@ -57,24 +57,27 @@ Then the following request projections are valid:
     data is a `Baz`
 - `(foo)~Baz(bar, baz)` : still valid, but this time `bar` will only be included if data is a `Baz`
 
-Notice the last case, it works because operation projection is equivalent to the following full version
+Notice the last case, it works because operation projection is equivalent to the following normalized version
 ```
 (foo)~Bar(foo, bar)~Baz(foo, bar, baz)
 ```
 
 ## Normalized projections
-While polymorphic tails may be expressive and compact for expressing requests or operation capabilities,
+While polymorphic tails may be expressive and compact for describing requests or operation capabilities,
 they could be hard to work with when implementing a service. There are two ways to deal with it: either using normalized
 projections, or properly structuring the code to work with the original projections.
 
 This section describes normalized view, and later sections describe proper pattern for processing projections as is.
 
-Normalized projections allow to easily understand what do they look like for a specific type. For example,
+Normalized projections allow to easily get a full projection view for a specific type, without tails. For example,
 `(foo)~Bar(bar)` normalized for type `Bar` becomes just `(foo, bar)`. In Java implementation
-such transformation is performed by `GenVarProjection.normalizedForType(Type)` method.
+such transformation is performed by `GenVarProjection.normalizedForType(TypeApi)` or
+`GenModelProjection.normalizedForType(DatumTypeApi)` method or by calling `...NormalizedTail()`
+method on generated request projections.
 
 Projections constructed by parsers (from IDL or from request URLs) are fully normalized, or normalized for all possible
-types. For every supported type `T` there is a tail of this type which contains projection normalized for `T`. Some
+types (_NB: not true yet_).
+For every supported type `T` there is a tail of this type which contains projection normalized for `T`. Some
 examples of fully normalized projections:
 ```
 (foo)~Bar(bar(q))~Baz(bar(w))            ->  (foo)~(Bar(bar(q))~Baz(bar(q, w)), Baz(bar(q, w)))
@@ -110,7 +113,6 @@ processRecordModelData(type: RecordType, data: RecordDatum, projection: RecordMo
   }
 }
 
-
 processMapModelData(type: MapType, data: MapDatum, projection: MapModelProjection) { ... }
 processListModelData(type: ListType, data: ListDatum, projection: ListModelProjection) { ... }
 processEnumModelData(type: EnumType, data: EnumDatum, projection: EnumModelProjection) { ... }
@@ -135,7 +137,7 @@ If data type extends `C121`, then linearized tail is `~A1~B12~C121`, the rest is
 
 Effective type is the most specific type of the linearized tail, `C121` in this case.
 
-Linearization algorithm is essentially depth-first traversal without backtracking:
+Linearization algorithm is essentially a depth-first search:
 
 1. init: set `linearizedTails = []`
 1. given a list of tails `T1...Tn` and type `X` find first tail `Ti` such that type `X` is `Ti` or is a subtype of `Ti`
@@ -154,7 +156,7 @@ may be present in more than one projection and should be carefully merged, with 
 
 ### Var data processing
 `processVarData` now has to start by linearizing `VarProjection` tails with regard to passed `type`. If result is empty,
-then tails are essentially ignored. Otherwise tag are processed from the most specific to least specific tails. For
+then tails are essentially ignored. Otherwise tags are processed from the most specific to least specific tails. For
 every tag it's model projections are collected from all the tails and are passed as a list to `processModelData`,
 together with the effective type
 ```
@@ -199,12 +201,18 @@ Note that
 - `b` is built with `param1 = v1` which takes priority over `v2`
 - `c` is built with `param2 = v3`
 
-Algorithm is similar to var processing, but without linearization step.
+Algorithm is similar to var processing, including linearization step for model-level tails.
 ```
 processRecordModelData(type: RecordType, data: RecordDatum, projections: List[RecordModelProjection]) {
+  allTails = projections.map(_.tails).flatten // collect all tails into a single list
+  linearizedTails = reverse(linearizeTails(data.type, allTails)) // sorted from most to least specific
+
+  effectiveType = linearizeTails.isEmpty ? type : linearizeTails.head.type // `data` is now treated as if being of this type
+  effectiveProjections = linearizeTails ++ projections // top-level projections are least specific and go to the end
+
   processedFields: Set[Field] = []
 
-  foreach projection in projections {
+  foreach projection in effectiveProjections {
     foreach field in projection unless processedFields contains field : {
       processedFields.add(field)
 
