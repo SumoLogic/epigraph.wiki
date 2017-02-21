@@ -44,6 +44,35 @@ Another example:
 ```
 if data is an instance of `B`, then this translates into `a(c, b) ~( Y(y), X(x) )`. Notice what happened to `X` and `Y`.
 
+## Var and non-var tails
+Polymorphic tails may be attached to both var and non-var types (models). Single `~` is used for model tails and double `~~`
+is used for var tails. For instance if we have the following schema:
+```
+vartype Person {
+  `record`: PersonRecord
+}
+
+record PersonRecord {
+  name: String
+}
+
+vartype User extends Person {
+  override `record`: UserRecord
+}
+
+record UserRecord extends PersonRecord {
+  profile: Url
+}
+```
+Then the following tail combinations are possible:
+
+1. `:record(name)` -- no tails, simple var projection with a single model selected
+1. `:record(name)~~User:record(profile)` -- var tail
+1. `:record(name)~UserRecord(profile)` -- model projection for `record` tag. Almost the same as `:(record(name)~UserRecord(profile))`
+1. `:record(name)~UserRecord(profile)~~User:record(profile)` -- both var tail for the whole entity and non-var tail just for the
+`record` tag are specified. Can make sense if entity can stay of `Person` type while it's `record` model can still be of
+`UserRecord` type.
+
 ## Polymorphic tails in request projections
 Polymorphic tails in request projections may only reference types mentioned in operation projections. For example if
 operation projection is
@@ -226,5 +255,55 @@ processRecordModelData(type: RecordType, data: RecordDatum, projections: List[Re
   }
 }
 ```
+
+## Polymorphic tails and data serialization
+In general data serialization formats should not include type information as it always
+follows from the projections and type system. Polymorphic data is a notable exception
+as callers don't know in advance which types exactly are coming back. This means
+that for every data container (field/map entry/list entry) or a model container (tag)
+serialized data must be accompanied by type information if polymorphic tails were
+specified in the request projection.
+
+Type must be one of the types used by polymorphic tails, not more specific.
+
+For example if schema contains types
+```
+A
+B extends A
+C extends B
+```
+Request projection is `foo~B(..)` where `foo` is of type `A`, and
+actual type of `foo` value is `C`, then serialized data should report it
+as having type `B`, because this is the most specific type used by request
+projection. This is necessary because there are no guarantees that type `C`
+is actually known to the client.
+
+## Diamond problem
+Imagine schema contains 4 types:
+```
+A
+B extends A
+C extends A
+D extends B, C
+```
+Request projection is `foo~(B(..),C(..))`. What should happen if actual
+`foo` type is `D`?
+
+Service implementation can't report it as `D` according to the previous section,
+since this type is not in the projection and may be unknown to the client.
+
+Lets try to treat this projection as Scala code. It can be translated to
+```
+foo match {
+  case _ : B => ???
+  case _ : C => ???
+}
+```
+Only the first branch will match. Incidentally, same result would be
+given by projection normalization for `D`, request projection
+becomes `foo~B(..)` and `C` branch should be ignored.
+
+In other words, if multiple alternative branches match actual type, then
+the first one wins, in accordance to the tails linearization procedure.
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
