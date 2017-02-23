@@ -193,7 +193,7 @@ processVarData(type: DataType, data:Data, projections:List[VarProjection]) {
   allTails = projections.map(_.tails).flatten // collect all tails into a single list
   linearizedTails = reverse(linearizeTails(data.type, allTails)) // sorted from most to least specific, eg [C121,B12,A1]
 
-  effectiveType = linearizeTails.isEmpty ? type : linearizeTails.head.type // `data` is now treated as if being of this type
+  effectiveType = linearizeTails.isEmpty ? mostSpecific(type : linearizeTails.head.type) // `data` is now treated as if being of this type
   effectiveProjections = linearizeTails ++ projections // top-level projections are least specific and go to the end
 
   processedTags: Set[Tag] = []
@@ -236,7 +236,7 @@ processRecordModelData(type: RecordType, data: RecordDatum, projections: List[Re
   allTails = projections.map(_.tails).flatten // collect all tails into a single list
   linearizedTails = reverse(linearizeTails(data.type, allTails)) // sorted from most to least specific
 
-  effectiveType = linearizeTails.isEmpty ? type : linearizeTails.head.type // `data` is now treated as if being of this type
+  effectiveType = linearizeTails.isEmpty ? type : mostSpecific(type, linearizeTails.head.type) // `data` is now treated as if being of this type
   effectiveProjections = linearizeTails ++ projections // top-level projections are least specific and go to the end
 
   processedFields: Set[Field] = []
