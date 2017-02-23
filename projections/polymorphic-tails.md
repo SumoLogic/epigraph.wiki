@@ -46,7 +46,8 @@ if data is an instance of `B`, then this translates into `a(c, b) ~( Y(y), X(x) 
 
 ## Var and non-var tails
 Polymorphic tails may be attached to both var and non-var types (models). Single `~` is used for model tails and double `~~`
-is used for var tails. For instance if we have the following schema:
+is used for var tails, this is required to keep projections syntax non-ambiguous.
+For instance if we have the following schema:
 ```
 vartype Person {
   `record`: PersonRecord
@@ -64,7 +65,7 @@ record UserRecord extends PersonRecord {
   profile: Url
 }
 ```
-Then the following tail combinations are possible:
+then the following tail combinations are possible:
 
 1. `:record(name)` -- no tails, simple var projection with a single model selected
 1. `:record(name)~~User:record(profile)` -- var tail
@@ -79,14 +80,14 @@ operation projection is
 ```
 (foo)~Bar(bar)~Baz(baz)
 ```
-Then the following request projections are valid:
+then the following request projections are valid:
 - `(foo)` : no tails
 - `(foo)~Bar(bar)` : single tail. `foo` is always included, `bar` is included if actual type is a (sub)type of `Bar`
 - `(foo)~Bar(bar)~Baz(baz)` : nested tail. Works as previous one, but `baz` is included in addition to `bar` if
     data is a `Baz`
 - `(foo)~Baz(bar, baz)` : still valid, but this time `bar` will only be included if data is a `Baz`
 
-Notice the last case, it works because operation projection is equivalent to the following normalized version
+Notice the last case, it works because operation projection is equivalent to the following expanded version
 ```
 (foo)~Bar(foo, bar)~Baz(foo, bar, baz)
 ```
@@ -98,12 +99,13 @@ projections, or properly structuring the code to work with the original projecti
 
 This section describes normalized view, and later sections describe proper pattern for processing projections as is.
 
-Normalized projections allow to easily get a full projection view for a specific type, without tails. For example,
-`(foo)~Bar(bar)` normalized for type `Bar` becomes just `(foo, bar)`. In Java implementation
+Normalized projections allow to easily get a full projection view for a specific type, without the need to further process the tails.
+For example, `(foo)~Bar(bar)` normalized for type `Bar` becomes just `(foo, bar)`. In Java implementation
 such transformation is performed by `GenVarProjection.normalizedForType(TypeApi)` or
 `GenModelProjection.normalizedForType(DatumTypeApi)` method or by calling `...NormalizedTail()`
 method on generated request projections.
 
+<!---
 Projections constructed by parsers (from IDL or from request URLs) are fully normalized, or normalized for all possible
 types (_NB: not true yet_).
 For every supported type `T` there is a tail of this type which contains projection normalized for `T`. Some
@@ -115,6 +117,14 @@ examples of fully normalized projections:
 ```
 It's easy to see that `normalizedForType(T)` implementation for such fully normalized projections is very simple:
 if there exists a tail of type `T` then use it, otherwise use projection itself (without tails).
+--->
+Here are a few examples given `Baz extends Bar` and `Bar extends Foo`
+
+|Projection|Normalized for|Normalized Projection|
+|----------|--------------|---------------------|
+|`(foo)~Bar(bar(q))~Baz(bar(w))`|`Foo`|`(foo)~Bar(bar(q))~Baz(bar(w))`|
+|`(foo)~Bar(bar(q))~Baz(bar(w))`|`Bar`|`(bar(q), foo)~Baz(bar(w))`|
+|`(foo)~Bar(bar(q))~Baz(bar(w))`|`Baz`|`(bar(w, q), foo)`|
 
 ## Data processing pattern
 
@@ -193,7 +203,8 @@ processVarData(type: DataType, data:Data, projections:List[VarProjection]) {
   allTails = projections.map(_.tails).flatten // collect all tails into a single list
   linearizedTails = reverse(linearizeTails(data.type, allTails)) // sorted from most to least specific, eg [C121,B12,A1]
 
-  effectiveType = linearizeTails.isEmpty ? mostSpecific(type : linearizeTails.head.type) // `data` is now treated as if being of this type
+ // `data` is now treated as if being of this type:
+  effectiveType = linearizeTails.isEmpty ? type : mostSpecific(type, linearizeTails.head.type) // `mostSpecific` returns first argument if types are unrelated
   effectiveProjections = linearizeTails ++ projections // top-level projections are least specific and go to the end
 
   processedTags: Set[Tag] = []
