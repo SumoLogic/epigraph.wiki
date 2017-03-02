@@ -8,6 +8,8 @@
     - [Structure](projections structure)
 - [Services](services)
 - [Federation](federation)
+- Examples
+    - [Library](library example)
 - Contributing
     - [Building](building)
     - [IntelliJ project setup](intellij setup)
