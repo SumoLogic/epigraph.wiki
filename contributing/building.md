@@ -1,13 +1,13 @@
 # Building the project
 Epigraph requires Java 8 or later, make sure it is installed.
 
-## Maven
-- Install `light-psi` to local repo
+Get the sources:
 ```
-mvn clean install -P jar-mavenizer && mvn clean install -P light-psi
+git clone git@github.com:SumoLogic/epigraph.git
+cd epigraph
 ```
 
-- Build the project
+## Maven
 ```
 mvn clean install
 ```
