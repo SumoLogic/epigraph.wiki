@@ -141,4 +141,13 @@ For `text` the only `plain` tag is supported, and for this tag two input
 parameters for `offset` and `count` are declared, plus projection for
 the meta-data.
 
+## Installing
+If using Maven, schema must be compiled and installed before
+`library-service` can use it:
+```
+mvn -pl library-schema install
+```
+
+Next section: [library service module](library service)
+
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
