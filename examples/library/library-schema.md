@@ -1,0 +1,144 @@
+# Library schema
+
+Schema module contains just one source file,
+`src/main/epigraph/ws/epigraph/examples/library/library.epigraph`
+
+Lets go over it section by section
+
+## Namespace
+Schema file always starts with a namespace declaration
+```
+namespace ws.epigraph.examples.library
+```
+This is a common namespace for all data types and services
+defined in this file. This namespace will also be used
+by the Java code generator.
+
+Namespace naming conventions follow
+[Java package naming conventions](https://docs.oracle.com/javase/tutorial/java/package/namingpkgs.html).
+
+`epigraph` namespace is used by Epigraph itself and should not be used
+by any other schemas.
+
+## Book types
+Book types definitions are
+```
+vartype Book {
+  id: BookId
+  `record`: BookRecord
+}
+
+long BookId
+
+record BookRecord {
+  title: String
+  author: Author
+  text: Text
+}
+```
+`vartype` is an Epigraph-specific thing which defines an "entity" type
+with multiple possible representations.
+See [var-types](schema-overview#Var-types) in schema overview for more
+details and motivation.
+
+Var-type contains a set of tags and corresponding types. In our case
+we have two tags: `id` with a type of `BookId` and `record` with a type
+of `BookRecord`. Notice that `record` tag name is escaped by using
+backticks because it happens to be a keyword.
+
+`BookId` is a primitive `long` type
+
+`BookRecord` is a record with three fields, `title`, `author` and
+`text`. `title` has type `String` which actually is a built-in
+`epigraph.String` type (all types from the `epigraph` namespace
+are always implicitly imported). `author` and `text` types are described
+below.
+
+## Author types
+Author types follow the same var-type based design pattern
+```
+vartype Author {
+  id: AuthorId
+  `record`: AuthorRecord
+}
+
+long AuthorId
+
+record AuthorRecord {
+  firstName: String
+  middleName: String
+  lastName: String
+}
+```
+
+## Text types
+Text types are a bit more interesting
+```
+vartype Text {
+  plain: PlainText
+}
+
+string PlainText meta PlainTextRange
+
+record PlainTextRange {
+  offset: Long,
+  count: Long
+}
+```
+`Text` is a var-type because we want to allow multiple book text
+formats. For now it's only a plain text, but we could also have
+`pdf`, `epub` or `mobi`.
+
+`PlainText` is a string primitive type, but it has a meta-data of
+type `PlainTextRange` attached to it. We want to be able to request
+only a certain range of plain text and need some way to get
+pagination information back from the service. `PlainTextRange`
+acts as an optional side-band data attached the actual text.
+
+See also [metadata](schema-overview#metadata) in schema overview.
+
+## Resource declaration
+Epigraph service is a collection of resources. Each resource is attached
+to a root field of certain type and contains a number of operations
+associated with this field. We will start with just one resource
+containing a single read operation.
+```
+resource books: map[BookId, BookRecord] {
+  read {                               // default read operation
+    outputProjection [ required ] (    // map keys are required
+      title,
+      author :(
+        id,
+        `record` (firstName, middleName, lastName)
+      ),
+      text :plain {
+        ;offset: Long,                 // input parameter
+        ;count: Long,                  // input parameter
+        meta: (offset, count)          // supported meta-data projection
+      }
+    )
+  }
+}
+```
+In our case we have `books` resource which will get registered
+under `/books` root field of type `map[BookId,BookRecord]`.
+
+There is only one operation for now, a default `read` operation which
+will be invoked for HTTP GET requests on `/books`. Operation declaration
+contains a single element, output projection. This is a formal contract
+telling what an operation is capable of producing and what is the input.
+
+Output projection correspons to the resource `map` type and starts by
+telling that map keys are requried, meaning they must be provided in the
+request, for example `/books/123` or `/books[1,2,3]`.
+
+Then goes map elements projection which tells which of the `BookRecord`
+fields are supported. `title` is a primitive and requries no further
+details. `author` is a var-type, and both of it's tags are supported,
+with explicit set of fields for the `record` tag.
+
+For `text` the only `plain` tag is supported, and for this tag two input
+parameters for `offset` and `count` are declared, plus projection for
+the meta-data.
+
+<!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
