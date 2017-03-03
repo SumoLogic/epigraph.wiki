@@ -32,7 +32,7 @@ Unsupported field 'id', supported fields: (author,text,title)
 ```
 OK, `id` field is not supported, lets ask for something which is
 ```
-» curl -s -g "http://localhost:8888/books[1,2](title,author)" | jq
+curl -s -g "http://localhost:8888/books[1,2](title,author)" | jq
 ```
 ```json
 [
@@ -55,7 +55,7 @@ OK, `id` field is not supported, lets ask for something which is
 `author` still comes back empty, we have to ask for something. Lets
 get `record` tag back:
 ```
-» curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,middleName,lastName))" | jq
+curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,middleName,lastName))" | jq
 ```
 ```json
 [
@@ -85,7 +85,7 @@ get `record` tag back:
 We can ask for both `id` and `record` tags at the same time. And for
 some non-existent entry in addition.
 ```
-» curl -s -g "http://localhost:8888/books[1,2,5](title,author:(id,record(firstName,middleName,lastName)))" | jq
+curl -s -g "http://localhost:8888/books[1,2,5](title,author:(id,record(firstName,middleName,lastName)))" | jq
 ```
 ```json
 [
@@ -131,7 +131,7 @@ lower case letter).
 
 OK, how about some text, with pagination?
 ```
-» curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;count=100)" | jq
+curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;count=100)" | jq
 ```
 ```json
 [
@@ -161,7 +161,7 @@ OK, how about some text, with pagination?
 ```
 We can also ask for some meta-data back:
 ```
-» curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;offset=999@(offset,count))" | jq
+curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;offset=999@(offset,count))" | jq
 ```
 ```json
 [
