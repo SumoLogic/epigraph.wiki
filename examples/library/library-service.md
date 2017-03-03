@@ -302,3 +302,7 @@ if they get out of bounds.
     return text;
   }
 ```
+
+Next section: [running library example](library running)
+
+<!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

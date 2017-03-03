@@ -7,5 +7,6 @@ library service.
 <!-- todo add gradle setup + instructions to the rest of pages -->
 - [Schema] (library schema)
 - [Service] (library service)
+- [Running examples] (library running)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
