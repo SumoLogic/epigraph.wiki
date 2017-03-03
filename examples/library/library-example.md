@@ -1,7 +1,8 @@
 # Library example
 
 This example describes how to build a simple library service using
-Epigraph.
+Epigraph. Library will be modelled as a collection of books,
+with titles, author information and texts.
 
 - [Project setup (Maven)](library maven project setup)
 <!-- todo add gradle setup + instructions to the rest of pages -->
