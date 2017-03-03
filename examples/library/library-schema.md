@@ -6,13 +6,13 @@ Schema module contains just one source file,
 Lets go over it section by section
 
 ## Namespace
-Schema file always starts with a namespace declaration
+Schema files always starts with a namespace declaration
 ```
 namespace ws.epigraph.examples.library
 ```
 This is a common namespace for all data types and services
 defined in this file. This namespace will also be used
-by the Java code generator.
+by the Java code generator as a package name.
 
 Namespace naming conventions follow
 [Java package naming conventions](https://docs.oracle.com/javase/tutorial/java/package/namingpkgs.html).
@@ -38,20 +38,20 @@ record BookRecord {
 ```
 `vartype` is an Epigraph-specific thing which defines an "entity" type
 with multiple possible representations.
-See [var-types](schema-overview#Var-types) in schema overview for more
+See [var-types](schema-overview#var-types) in schema overview for more
 details and motivation.
 
 Var-type contains a set of tags and corresponding types. In our case
 we have two tags: `id` with a type of `BookId` and `record` with a type
-of `BookRecord`. Notice that `record` tag name is escaped by using
-backticks because it happens to be a keyword.
+of `BookRecord`. Notice how `record` tag is escaped with
+backticks because it also happens to be a keyword.
 
 `BookId` is a primitive `long` type
 
 `BookRecord` is a record with three fields, `title`, `author` and
 `text`. `title` has type `String` which actually is a built-in
 `epigraph.String` type (all types from the `epigraph` namespace
-are always implicitly imported). `author` and `text` types are described
+are always implicitly imported). `Author` and `Text` types are described
 below.
 
 ## Author types
@@ -85,9 +85,9 @@ record PlainTextRange {
   count: Long
 }
 ```
-`Text` is a var-type because we want to allow multiple book text
+`Text` is a var-type because we want to allow a book to have multiple
 formats. For now it's only a plain text, but we could also have
-`pdf`, `epub` or `mobi`.
+`html`, `pdf`, `epub` or `mobi`.
 
 `PlainText` is a string primitive type, but it has a meta-data of
 type `PlainTextRange` attached to it. We want to be able to request
@@ -130,7 +130,8 @@ telling what an operation is capable of producing and what is the input.
 
 Output projection correspons to the resource `map` type and starts by
 telling that map keys are requried, meaning they must be provided in the
-request, for example `/books/123` or `/books[1,2,3]`.
+request, for example `/books/123` or `/books[1,2,3]` but not `/books` or
+`/books[*]`.
 
 Then goes map elements projection which tells which of the `BookRecord`
 fields are supported. `title` is a primitive and requries no further

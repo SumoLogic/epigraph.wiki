@@ -4,7 +4,7 @@ Once everything is ready, build the project:
 ```
 mvn install
 ```
-And run it:
+and run it:
 ```
 mvn -pl library-service exec:java
 ```
@@ -13,18 +13,18 @@ mvn -pl library-service exec:java
 
 Getting a single book:
 ```
-~ » curl -s -g http://localhost:8888/books/123
+» curl -s -g http://localhost:8888/books/123
 No book with id 123
 
-~ » curl -s -g http://localhost:8888/books/1 | jq
+» curl -s -g http://localhost:8888/books/1 | jq
 {}
 ```
-Book with id `123` doesn't exist. Book with id `1` exists,but we
+Book with id `123` doesn't exist. Book with id `1` exists, but we
 didn't ask for any further structure, so got empty response. Let's
-ask for something more:
+ask for some more:
 
 ```
-~ » curl -s -g "http://localhost:8888/books/1(id)"
+» curl -s -g "http://localhost:8888/books/1(id)"
 Unsupported field 'id', supported fields: (author,text,title)
 
 /books/1(id)
@@ -32,7 +32,7 @@ Unsupported field 'id', supported fields: (author,text,title)
 ```
 OK, `id` field is not supported, lets ask for something which is
 ```
-~ » curl -s -g "http://localhost:8888/books[1,2](title,author)" | jq
+» curl -s -g "http://localhost:8888/books[1,2](title,author)" | jq
 ```
 ```json
 [
@@ -55,7 +55,7 @@ OK, `id` field is not supported, lets ask for something which is
 `author` still comes back empty, we have to ask for something. Lets
 get `record` tag back:
 ```
-~ » curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,middleName,lastName))" | jq
+» curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,middleName,lastName))" | jq
 ```
 ```json
 [
@@ -82,10 +82,10 @@ get `record` tag back:
   }
 ]
 ```
-We can ask for both `id` and `record` tags too. And for some
-non-existent entry.
+We can ask for both `id` and `record` tags at the same time. And for
+some non-existent entry in addition.
 ```
-~ » curl -s -g "http://localhost:8888/books[1,2,5](title,author:(id,record(firstName,middleName,lastName)))" | jq
+» curl -s -g "http://localhost:8888/books[1,2,5](title,author:(id,record(firstName,middleName,lastName)))" | jq
 ```
 ```json
 [
@@ -126,12 +126,12 @@ non-existent entry.
 ]
 ```
 Error entry can be recognized by the `ERROR` field, which is not a
-valid field name in Epigraph schema (all fields must start with a
+valid field name in Epigraph schema (as all fields must start with a
 lower case letter).
 
 OK, how about some text, with pagination?
 ```
-~ » curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;count=100)" | jq
+» curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;count=100)" | jq
 ```
 ```json
 [
@@ -161,7 +161,7 @@ OK, how about some text, with pagination?
 ```
 We can also ask for some meta-data back:
 ```
-~ » curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;offset=999@(offset,count))" | jq
+» curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastName),text:plain;offset=999@(offset,count))" | jq
 ```
 ```json
 [
@@ -202,6 +202,7 @@ We can also ask for some meta-data back:
 ]
 ```
 This `@(offset,count)` part specifies a projection for the meta-data.
+`count` tells the length of the returned text.
 
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

@@ -2,9 +2,10 @@
 This section describes how to set up a project using Apache
 [Maven](https://maven.apache.org/) as a build tool.
 
-Java 8 and maven should be installed and properly configured.
+Java 8 and maven should be installed in the system and properly
+configured.
 
-Epigraph should be available from your maven repositories. You can
+Epigraph should be available from the maven repositories. You can
 install it locally to achieve this:
  - `git clone git@github.com:SumoLogic/epigraph.git`
  - `cd epigraph`
@@ -13,14 +14,14 @@ install it locally to achieve this:
 Install Epigraph IDEA plugin if you're using IntelliJ, it is available
 from the project [github page](https://github.com/SumoLogic/epigraph)
 
-Source code for this example is in the `examples/library` folder, to
-build and run it:
+Source code for this example is in the `examples/library` folder, in
+order to build and run it:
 - `cd examples/library`
 - `mvn install`
 - `mvn -pl library-service exec:java`
 
 # Project structure
-Project consists of two modules.
+Project consists of two modules:
 - `library-schema` contains Epigraph schema definition:
 language-agnostic data structures
 declarations and service APIs. This module is used by `library-service`
@@ -28,7 +29,7 @@ to generate implementation bindings and should also be distributed to
 the clients for client bindings generation
 - `library-service` contains generated Java bindings and service
 implementation code plus a main class which starts
-[Undertow](http://undertow.io) with Epigraph handler
+[Undertow](http://undertow.io) server with Epigraph handler.
 
 ## Parent project
 Parent `pom.xml` file has a few important things. First is a list of modules
@@ -80,7 +81,7 @@ plugins that will be used by the modules:
   </plugin>
 ```
 `epigraph-maven-plugin` compiles schema files validating them for
-errors and re-packages them into a `jar` file for publishing and
+errors and packages them in a `jar` artifact for publishing and
 distribution
 
 `epigraph-java-maven-plugin` generates Java bindings
@@ -97,7 +98,7 @@ Then it declares a dependency on Epigrph built-in types
     <dependency>
       <groupId>ws.epigraph</groupId>
       <artifactId>epigraph-builtin-types-schema</artifactId>
-      <version>${project.parent.version}</version>
+      <version>0.0.1-SNAPSHOT</version>
     </dependency>
   </dependencies>
 ```
@@ -147,7 +148,7 @@ logging.
   </dependency>
 ```
 Finally plugins section includes `epigraph-java-maven` plugin
-and `exec-maven-plugin` so we can easily run the service:
+plus `exec-maven-plugin` so we can easily run the service:
 ```xml
   <plugins>
 
