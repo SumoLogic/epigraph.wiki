@@ -121,7 +121,7 @@ public class BooksBackend {
 `BooksReadOperation` is where all the heavy-lifting is happening. It
 extends generated
 `ws.epigraph.examples.library.resources.books.operations.read.AbstractReadOperation`
-abstract class and provides `process` method implementation:
+class and provides `process` method implementation:
 ```java
   @Override
   protected @NotNull CompletableFuture<BookId_BookRecord_Map.Data> process(
@@ -148,7 +148,7 @@ filled in based on the request
 keys and fields are requested together with any parameters
 
 Output is a `CompletableFuture` of the map data, which allows to run
-heavy computations or long I/O calls in the background. In our case
+heavy computations or long I/O calls asynchronously. In our case
 we do everything in the same thread and wrap result in
 `completedFuture`.
 
@@ -316,12 +316,12 @@ public class BooksResourceFactory extends AbstractBooksResourceFactory {
   }
 
 }
-As you can see, it just creates `BooksReadOperation` described above.
 ```
+As you can see, it just creates `BooksReadOperation` described above.
 
 ## Server
 This is the main class. It creates Epigraph `Service` instance
-with a single resource and uses it to initialize `UndertowHandler`:
+with a single resource and then uses it to initialize `UndertowHandler`:
 ```java
 public class LibraryServer {
   public static final int PORT = 8888;
@@ -355,6 +355,6 @@ public class LibraryServer {
 }
 ```
 
-Next section: [running library example](library running)
+Next section: [running the example](library running)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

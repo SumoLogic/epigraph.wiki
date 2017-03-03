@@ -43,8 +43,8 @@ details and motivation.
 
 Var-type contains a set of tags and corresponding types. In our case
 we have two tags: `id` with a type of `BookId` and `record` with a type
-of `BookRecord`. Notice how `record` tag is escaped with
-backticks because it also happens to be a keyword.
+of `BookRecord`. Notice how `record` is escaped with backticks because
+it also happens to be a keyword.
 
 `BookId` is a primitive `long` type
 
@@ -149,6 +149,6 @@ If using Maven, schema must be compiled and installed before
 mvn -pl library-schema install
 ```
 
-Next section: [library service module](library service)
+Next section: [service module](library service)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
