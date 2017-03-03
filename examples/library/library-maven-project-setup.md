@@ -12,7 +12,7 @@ install it locally to achieve this:
  - `mvn install`
 
 Install Epigraph IDEA plugin if you're using IntelliJ, it is available
-from the project [github page](https://github.com/SumoLogic/epigraph)
+from the project [github page](https://github.com/SumoLogic/epigraph).
 
 Source code for this example is in the `examples/library` folder, in
 order to build and run it:

@@ -303,6 +303,58 @@ if they get out of bounds.
   }
 ```
 
+## Resource factory
+`BooksResourceFactory` extends generated `AbstractBooksResourceFactory`
+and provides a single method to construct read operation implementation:
+```java
+public class BooksResourceFactory extends AbstractBooksResourceFactory {
+
+  @Override
+  protected @NotNull ReadOperation<BookId_BookRecord_Map.Data> constructReadOperation(
+      @NotNull final ReadOperationDeclaration operationDeclaration) throws ServiceInitializationException {
+    return new BooksReadOperation(operationDeclaration);
+  }
+
+}
+As you can see, it just creates `BooksReadOperation` described above.
+```
+
+## Server
+This is the main class. It creates Epigraph `Service` instance
+with a single resource and uses it to initialize `UndertowHandler`:
+```java
+public class LibraryServer {
+  public static final int PORT = 8888;
+  public static final String HOST = "localhost";
+  public static final int TIMEOUT = 100;                    // response timeout in ms
+
+  private static Service buildLibraryService() throws ServiceInitializationException {
+    return new Service(
+        BooksResourceDeclaration.INSTANCE.fieldName(),      // root field name
+        Collections.singleton(                              // collection of resources
+            new BooksResourceFactory().getBooksResource()
+        )
+    );
+  }
+
+  public static void main(String[] args) throws ServiceInitializationException {
+    Undertow server = Undertow.builder()
+        .addHttpListener(PORT, HOST)
+        .setServerOption(UndertowOptions.DECODE_URL, false) // don't decode URLs
+        .setHandler(
+            new UndertowHandler(
+                buildLibraryService(),
+                IndexBasedTypesResolver.INSTANCE,
+                TIMEOUT
+            )
+        )
+        .build();
+
+    server.start();
+  }
+}
+```
+
 Next section: [running library example](library running)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
