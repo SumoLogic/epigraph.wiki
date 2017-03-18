@@ -1,6 +1,6 @@
 # Library service
 
-*Make sure [Library schema module](library schema) is installed.*
+*Make sure [Library schema module](library-schema) is installed.*
 
 First step is to run Java code generator to get service implementation
 stubs:
@@ -355,6 +355,6 @@ public class LibraryServer {
 }
 ```
 
-Next section: [running the example](library running)
+Next section: [running the example](library-running)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

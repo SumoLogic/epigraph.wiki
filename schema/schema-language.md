@@ -65,7 +65,7 @@ Type references are resolved in the following order:
 1. Using implicit (standard) imports
 1. Types from the same (current) namespace
 
-See [References implementation](References implementation) for more technical details.
+See [References implementation](References-implementation) for more technical details.
 
 # Inheritance
 Type `A` inherits type `B` if they are of the same kind and one of the following

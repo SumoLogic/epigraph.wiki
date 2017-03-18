@@ -55,7 +55,7 @@ information:
 1. Then there is a `Future` around it, because federator can be asked to resolve
    any part of the tree asynchronously
 1. Finally there is `MultiValue` which represents an instance of
-   [`MultiType`](schema overview#multi-types). This is a map from representation
+   [`MultiType`](schema-overview#multi-types). This is a map from representation
    types to corresponding values. For non-pivotable fields it will contain only
    one entry
 

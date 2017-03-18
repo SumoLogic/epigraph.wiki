@@ -10,7 +10,7 @@ Framework has a number features designed to help with these goals:
 
 - Expressive [domain model](schema) language. It supports semantic types,
   multiple inheritance, metadata and custom attributes
-- [Variable types](schema overview#var-types) as a way to better support
+- [Variable types](schema-overview#var-types) as a way to better support
     versioning and data federation.  Changing field type is no longer
     a backward-incompatible change
 - [Projections](projections) as a structured way of defining both implementation
@@ -59,7 +59,7 @@ Service development consists of the following steps:
 
 1. Authoring service [schema](schema). Schema describes domain model objects,
    relationships between them and service APIs
-1. Compiling schema and generating [data container classes](data containers) and
+1. Compiling schema and generating [data container classes](data-containers) and
    service implementation stubs
 1. Implementing the stubs
 

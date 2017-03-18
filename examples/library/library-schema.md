@@ -149,6 +149,6 @@ If using Maven, schema must be compiled and installed before
 mvn -pl library-schema install
 ```
 
-Next section: [service module](library service)
+Next section: [service module](library-service)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

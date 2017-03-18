@@ -33,7 +33,7 @@ the service. This particular kind of contract is called _read projection_.
 
 You can think of read projections as of
 [XPath](https://en.wikipedia.org/wiki/XPath) expressions on top of
-[data](data containers). If schema defines the whole universe of all possible
+[data](data-containers). If schema defines the whole universe of all possible
 data graphs, projections carve specific sub-shapes out of it.
 
 Projections can be recursive (even indefinitely), contain parameters, annotations

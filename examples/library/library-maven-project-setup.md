@@ -169,6 +169,6 @@ plus `exec-maven-plugin` so we can easily run the service:
   </plugins>
 ```
 
-Next section: [schema module](library schema)
+Next section: [schema module](library-schema)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
