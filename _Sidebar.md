@@ -1,6 +1,6 @@
 - [Home](home)
 - [Schema](schema)
-    - [Overview](schema overview)
+    - [Overview](schema-overview)
     - [Specification](schema language)
 - [Data containers](data containers)
 - [Projections](projections)
