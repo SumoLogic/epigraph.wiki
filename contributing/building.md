@@ -23,4 +23,10 @@ gradle -c settings-bootstrap.gradle publishGradlePlugins
 gradle clean build
 ```
 
+- To build IDEA plugin only
+```
+gradle :idea-plugin:buildPlugin
+```
+Plugin zip file will be located in `epigraph/project/idea-plugin/build/distributions`
+
 <!--- vim: set spell foldlevel=3: -->
