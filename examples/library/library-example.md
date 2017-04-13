@@ -9,5 +9,6 @@ with titles, author information and texts.
 - [Schema](library-schema)
 - [Service](library-service)
 - [Running examples](library-running)
+- [Adding search action](library-search)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
