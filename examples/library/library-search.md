@@ -165,11 +165,13 @@ curl -s -g -H "Epigraph-Operation: searchByAuthor" "http://localhost:8888/books;
 ]
 ```
 
-We have to explicitly specify operation name now using `Epigraph-Operation` HTTP header.
+We have explicitly specifid operation name using `Epigraph-Operation` HTTP header to ease up router's task,
+but it would work just fine without it too since `author` parameter presence allows to correctly pick the right
+operation.
 
 Lets find books by all authors without a middle name
 ```
-curl -s -g -H "Epigraph-Operation: searchByAuthor" "http://localhost:8888/books;author={middleName:null}[](title,author:record(firstName,middleName,lastName),text:plain;count=80)" | jq
+curl -s -g "http://localhost:8888/books;author={middleName:null}[](title,author:record(firstName,middleName,lastName),text:plain;count=80)" | jq
 ```
 ```json
 [
