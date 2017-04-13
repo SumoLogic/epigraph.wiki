@@ -25,19 +25,19 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class AuthorsBackend {
   private static final AtomicLong nextId = new AtomicLong();
-  private static final Map<Long, AuthorData> authors = new HashMap<>();
+  private static final Map<BookId, AuthorData> authors = new HashMap<>();
 
-  public static long ALLAN_POE = addAuthor("Allan", null, "Poe");
-  public static long CONAN_DOYLE = addAuthor("Arthur", "Conan", "Doyle");
-  public static long MARK_TWAIN = addAuthor("Mark", null, "Twain");
+  public static BookId ALLAN_POE = addAuthor("Allan", null, "Poe");
+  public static BookId CONAN_DOYLE = addAuthor("Arthur", "Conan", "Doyle");
+  public static BookId MARK_TWAIN = addAuthor("Mark", null, "Twain");
 
-  private static long addAuthor(String firstName, String middleName, String lastName) {
-    long id = nextId.incrementAndGet();
+  private static BookId addAuthor(String firstName, String middleName, String lastName) {
+    BookId id = BookId.create(nextId.incrementAndGet());
     authors.put(id, new AuthorData(firstName, middleName, lastName));
     return id;
   }
 
-  public static AuthorData get(long id) {
+  public static AuthorData get(AuthorId id) {
     return authors.get(id);
   }
 
@@ -71,11 +71,11 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class BooksBackend {
   private static final AtomicLong nextId = new AtomicLong();
-  private static final Map<Long, BookData> books = new HashMap<>();
+  private static final Map<BookId, BookData> books = new HashMap<>();
 
   private static long addBook(String title, long authorId, String text) {
-    long id = nextId.incrementAndGet();
-    books.put(id, new BookData(title, authorId, text));
+    BookId id = BookId.create(nextId.incrementAndGet());
+    books.put(id, new BookData(id, title, authorId, text));
     return id;
   }
 
@@ -84,11 +84,13 @@ public class BooksBackend {
   }
 
   public static class BookData {
+    public final BookId id;
     public final String title;
     public final long authorId;
     public final String text;
 
-    public BookData(String title, long authorId, String text) {
+    public BookData(BookId id, String title, long authorId, String text) {
+      this.id = id;
       this.title = title;
       this.authorId = authorId;
       this.text = text;
@@ -134,7 +136,7 @@ class and provides `process` method implementation:
 
     for (ReqOutputBookId_BookRecord_MapKeyProjection keyProjection : booksMapProjection.keys()) {
       final BookId.Imm bookId = keyProjection.value();
-      booksMap.put_(bookId, getBook(bookId.getVal(), bookRecordProjection));
+      booksMap.put_(bookId, BookBuilder.buildBook(bookId, bookRecordProjection));
     }
 
     booksDataBuilder.set(booksMap);
@@ -165,7 +167,7 @@ contains two pieces of information: `keys()` with a list of requested
 map keys and `itemsProjection()` for map values. We extract both of
 them and iterate over the keys calling `getBook` for each of them.
 
-`getBook` receives book ID, book record projection and returns back a
+`BookBuilder.buildBook` receives book ID, book record projection and returns back a
 `BookRecord.Value` object which contains either a `BookRecord` instance
 or an `ErrorValue` in case of an error.
 
@@ -173,11 +175,11 @@ or an `ErrorValue` in case of an error.
 also use `put` for putting `BookRecord` instances and `putError` for
 putting errors.
 
-### getBook
-`getBook` receives book ID, book record projection and must build
+### BookBuilder.buildBook
+`buildBook` receives book ID, book record projection and must build
 a `BookRecord.Value`. Implementation is straight-forward:
 ```java
-  private BookRecord.Value getBook(bookId, ReqOutputBookRecordProjection bookRecordProjection) {
+  public static BookRecord.Value buildBook(BookId bookId, ReqOutputBookRecordProjection bookRecordProjection) {
     BooksBackend.BookData bookData = BooksBackend.get(bookId);
 
     if (bookData == null) {
@@ -191,12 +193,12 @@ a `BookRecord.Value`. Implementation is straight-forward:
       // only get author if requested
       ReqOutputAuthorProjection authorProjection = bookRecordProjection.author();
       if (authorProjection != null)
-        book.setAuthor$(getAuthor(bookData.authorId, authorProjection));
+        book.setAuthor(buildAuthor(bookData.authorId, authorProjection));
 
       // only get text if requested
       ReqOutputTextProjection textProjection = bookRecordProjection.text();
       if (textProjection != null)
-        book.setText$(getText(bookData, textProjection));
+        book.setText(buildText(bookData, textProjection));
 
       return book.asValue();
     }
@@ -212,17 +214,17 @@ remove whatever was not requested from the output. If, however, certain
 parts are expensive to build, it's better to only build them if
 requested by the client.
 
-### getAuthor
+### buildAuthor
 `getAuthor` is also quite simple, with the only difference that
 `Author` is a var-type, so there is an extra-step:
 ```java
-  private Author getAuthor(long authorId, ReqOutputAuthorProjection authorProjection) {
+  private static Author buildAuthor(AuthorId authorId, ReqOutputAuthorProjection authorProjection) {
     Author.Builder author = Author.create();
-    author.setId(AuthorId.create(authorId));
+    author.setId(authorId);
 
     ReqOutputAuthorRecordProjection authorRecordProjection = authorProjection.record();
     if (authorRecordProjection !=null)
-      author.setRecord_(getAuthorRecord(authorId, authorRecordProjection));
+      author.setRecord_(buildAuthorRecord(authorId, authorRecordProjection));
 
     return author;
   }
@@ -230,7 +232,7 @@ requested by the client.
 `id` tag is always set, `record` is only populated if requested,
 deletaging to `getAuthorRecord`:
 ```java
-  private AuthorRecord.Value getAuthorRecord(long authorId, ReqOutputAuthorRecordProjection authorRecordProjection) {
+  private static AuthorRecord.Value buildAuthorRecord(AuthorId authorId, ReqOutputAuthorRecordProjection authorRecordProjection) {
     AuthorsBackend.AuthorData authorData = AuthorsBackend.get(authorId);
 
     if (authorData == null) {
@@ -258,13 +260,13 @@ Setting them to `null` is different from not setting them: they will
 contain `null` values in the former and not exist at all in the latter
 case.
 
-### getText
+### buildText
 This method is more interesting as it shows how to deal with input
 parameters and meta-data. It's a bit long because we want to carefully
 treat `offset` and `count` and change them to the closest valid value
 if they get out of bounds.
 ```java
-  private Text getText(BooksBackend.BookData bookData, ReqOutputTextProjection textProjection) {
+  private static Text buildText(BooksBackend.BookData bookData, ReqOutputTextProjection textProjection) {
     Text.Builder text = Text.create();
 
     ReqOutputPlainTextProjection plainTextProjection = textProjection.plain();
@@ -310,8 +312,8 @@ and provides a single method to construct read operation implementation:
 public class BooksResourceFactory extends AbstractBooksResourceFactory {
 
   @Override
-  protected @NotNull ReadOperation<BookId_BookRecord_Map.Data> constructReadOperation(
-      @NotNull final ReadOperationDeclaration operationDeclaration) throws ServiceInitializationException {
+  protected ReadOperation<BookId_BookRecord_Map.Data> constructReadOperation(
+      ReadOperationDeclaration operationDeclaration) throws ServiceInitializationException {
     return new BooksReadOperation(operationDeclaration);
   }
 

@@ -16,7 +16,7 @@ Getting a single book:
 » curl -s -g http://localhost:8888/books/123
 No book with id 123
 
-» curl -s -g http://localhost:8888/books/1 | jq
+» curl -s -g http://localhost:8888/books/1
 {}
 ```
 Book with id `123` doesn't exist. Book with id `1` exists, but we
@@ -204,5 +204,6 @@ curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,lastN
 This `@(offset,count)` part specifies a projection for the meta-data.
 `count` tells the length of the returned text.
 
+Next section: [adding search operation](library-search)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
