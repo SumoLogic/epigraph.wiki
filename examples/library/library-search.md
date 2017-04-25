@@ -121,14 +121,12 @@ public class SearchByAuthorOperation extends AbstractReadSearchByAuthorOperation
    *
    * @return collection of matching author IDs
    */
-  private @NotNull Collection<AuthorId> findAuthors(@Nullable AuthorRecord authorData) {
-    return authorData == null ?
-           AuthorsBackend.allAuthors() :
-           AuthorsBackend.findAuthors(
-               authorData.getFirstName_() == null ? null : Optional.ofNullable(authorData.getFirstName()),
-               authorData.getMiddleName_() == null ? null : Optional.ofNullable(authorData.getMiddleName()),
-               authorData.getLastName_() == null ? null : Optional.ofNullable(authorData.getLastName())
-           );
+  private @NotNull Collection<AuthorId> findAuthors(@NotNull AuthorRecord authorData) {
+      return AuthorsBackend.findAuthors(
+          authorData.getFirstName_() == null ? null : Optional.ofNullable(authorData.getFirstName()),
+          authorData.getMiddleName_() == null ? null : Optional.ofNullable(authorData.getMiddleName()),
+          authorData.getLastName_() == null ? null : Optional.ofNullable(authorData.getLastName())
+      );
   }
 }
 ```
@@ -198,6 +196,19 @@ curl -s -g "http://localhost:8888/books;author={middleName:null}[](title,author:
     }
   }
 ]
+```
+
+Notice how framework requires `author` parameter to be present:
+```
+curl -s -g -H "Epigraph-Operation: searchByAuthor" "http://localhost:8888/books%5B%5D(title,author:record(firstName,middleName,lastName),text:plain;count=80)"
+```
+```
+Failed to parse read operation 'searchByAuthor' request in resource 'books'
+
+Required parameter 'author' is missing
+
+/books[](title,author:record(firstName,middleName,lastName),text:plain;count=80)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ```
 
 
