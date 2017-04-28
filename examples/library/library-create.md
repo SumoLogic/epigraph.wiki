@@ -37,7 +37,8 @@ public class BooksCreateOperation extends AbstractCreateOperation {
       @NotNull BookId_List.Builder.Data responseBuilder,
       @NotNull BookRecord_List inputData,
       @Nullable InputBooksFieldProjection inputProjection,
-      @NotNull OutputBooksFieldProjection outputProjection) {
+      @NotNull OutputBooksFieldProjection outputProjection
+  ) {
 
     BookId_List.Builder bookIdList = BookId_List.create();
     responseBuilder.set(bookIdList);
@@ -58,9 +59,9 @@ public class BooksCreateOperation extends AbstractCreateOperation {
       assert authorId != null;
 
       AuthorsBackend.AuthorData authorData = AuthorsBackend.get(authorId);
-      if (authorData == null)
+      if (authorData == null) {
         bookIdList.addError(new ErrorValue(400, "Author with id " + authorId.getVal() + " not found"));
-      else {
+      } else {
         BookId bookId = BooksBackend.addBook(title, authorId, plainText.getVal());
         bookIdList.add(bookId);
       }
@@ -76,7 +77,7 @@ Plug it into `BooksResourceFactory` and we're done:
 ```java
   @Override
   protected @NotNull CreateOperation<BookId_List.Data> constructCreateOperation(
-      final @NotNull CreateOperationDeclaration operationDeclaration
+    @NotNull CreateOperationDeclaration operationDeclaration
   ) throws ServiceInitializationException {
     return new BooksCreateOperation(operationDeclaration);
   }
