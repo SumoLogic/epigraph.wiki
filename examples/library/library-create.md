@@ -5,7 +5,7 @@ and return a list of created book IDs (or errors).
 
 ## Schema
 Operation schema is is shown below. There are two notable things:
-- input and output types differ from the resource type, it's not a `map[BookId, BookRecord]` now but a `list[BookRecord]`
+- input and output types differ from the resource type, it's not a `map[BookId, BookRecord]` now but a `list[BookRecord]` for input and `list[BookId]` for output.
 - input projection marks everything as required (`+`), framework will guarantee fields presence and will reject any
 calls with missing data
 ```
