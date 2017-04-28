@@ -76,7 +76,8 @@ Plug it into `BooksResourceFactory` and we're done:
 ```java
   @Override
   protected @NotNull CreateOperation<BookId_List.Data> constructCreateOperation(
-      final @NotNull CreateOperationDeclaration operationDeclaration) throws ServiceInitializationException {
+      final @NotNull CreateOperationDeclaration operationDeclaration
+  ) throws ServiceInitializationException {
     return new BooksCreateOperation(operationDeclaration);
   }
 ```
