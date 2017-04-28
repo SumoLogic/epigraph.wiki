@@ -25,14 +25,14 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public class AuthorsBackend {
   private static final AtomicLong nextId = new AtomicLong();
-  private static final Map<BookId, AuthorData> authors = new HashMap<>();
+  private static final Map<AuthorId, AuthorData> authors = new HashMap<>();
 
-  public static BookId ALLAN_POE = addAuthor("Allan", null, "Poe");
-  public static BookId CONAN_DOYLE = addAuthor("Arthur", "Conan", "Doyle");
-  public static BookId MARK_TWAIN = addAuthor("Mark", null, "Twain");
+  public static AuthorId ALLAN_POE = addAuthor("Allan", null, "Poe");
+  public static AuthorId CONAN_DOYLE = addAuthor("Arthur", "Conan", "Doyle");
+  public static AuthorId MARK_TWAIN = addAuthor("Mark", null, "Twain");
 
-  private static BookId addAuthor(String firstName, String middleName, String lastName) {
-    BookId id = BookId.create(nextId.incrementAndGet());
+  private static AuthorId addAuthor(String firstName, String middleName, String lastName) {
+    AuthorId id = AuthorId.create(nextId.incrementAndGet());
     authors.put(id, new AuthorData(firstName, middleName, lastName));
     return id;
   }
@@ -73,23 +73,23 @@ public class BooksBackend {
   private static final AtomicLong nextId = new AtomicLong();
   private static final Map<BookId, BookData> books = new HashMap<>();
 
-  private static long addBook(String title, long authorId, String text) {
+  public static BookId addBook(String title, AuthorId authorId, String text) {
     BookId id = BookId.create(nextId.incrementAndGet());
     books.put(id, new BookData(id, title, authorId, text));
     return id;
   }
 
-  public static BookData get(long id) {
+  public static BookData get(BookId id) {
     return books.get(id);
   }
 
   public static class BookData {
     public final BookId id;
     public final String title;
-    public final long authorId;
+    public final AuthorId authorId;
     public final String text;
 
-    public BookData(BookId id, String title, long authorId, String text) {
+    public BookData(BookId id, String title, AuthorId authorId, String text) {
       this.id = id;
       this.title = title;
       this.authorId = authorId;
@@ -282,7 +282,7 @@ if they get out of bounds.
 
       Long count = plainTextProjection.getCountParameter();
       if (count == null || count < 0 || offset + count > textLength - 1)
-        count = textLength - offset - 1;
+        count = textLength - offset;
 
       int beginIndex = Math.toIntExact(offset);
       int endIndex = Math.toIntExact(beginIndex + count);

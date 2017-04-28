@@ -200,7 +200,7 @@ curl -s -g "http://localhost:8888/books;author={middleName:null}[](title,author:
 
 Notice how framework requires `author` parameter to be present:
 ```
-curl -s -g -H "Epigraph-Operation: searchByAuthor" "http://localhost:8888/books%5B%5D(title,author:record(firstName,middleName,lastName),text:plain;count=80)"
+curl -s -g -H "Epigraph-Operation: searchByAuthor" "http://localhost:8888/books[](title,author:record(firstName,middleName,lastName),text:plain;count=80)"
 ```
 ```
 Failed to parse read operation 'searchByAuthor' request in resource 'books'
@@ -211,5 +211,6 @@ Required parameter 'author' is missing
       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 ```
 
+Next section: [adding create operation](library-create)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
