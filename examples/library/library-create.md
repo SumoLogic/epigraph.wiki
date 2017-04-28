@@ -12,9 +12,9 @@ calls with missing data
   create {
     inputType list[BookRecord]
     inputProjection *(
-      +title,                        // title required
-      +author:+id,                   // author id required (and this author must be present!)
-      +text:+plain                   // text required
+      +title,       // title required
+      +author:+id,  // author id required (and this author must be present!)
+      +text:+plain  // text required
     )
 
     outputType list[BookId]
