@@ -5,14 +5,14 @@ projections may be marked as `required`. This page summarizes different usages a
 
 Before discussing what does it mean for something to be required let's see how Epigraph data is structured.
 
-(Var)`Data` is essentially a map from tags to `Value`, where `Value` is either an `ErrorValue` or `Datum`.
+(Var)`Data` is essentially a map from tags to their `Value`s, where `Value` holds either an `ErrorValue` or a `Datum`.
 This means that every tag may be in one of the following states:
 * Absent
 * Contains a `Value` with `ErrorValue`
-* Contains a `Value` with both `ErrorValue` and `Datum` set to `null` ( `NullValue`)
+* Contains a `Value` with (both `ErrorValue` and) `Datum` set to `null` ( `NullValue`)
 * Contains a `Value` with non-null `Datum`
 
-`Datum` is a parent for all the other types: maps, lists, records, primitives and enums.
+`Datum` is a parent for (instances of) all the other types: maps, lists, records, primitives, and enums.
 
 `RecordDatum` is a map from fields to `Data` instances. If field type is a `Datum` type, then `Data` instance
 will have only one special `self` tag containing `Datum` instance. This leads to the following options for a field:
@@ -48,7 +48,7 @@ Fields and tags may be marked as required, for instance:
 **Required on `Data` tag** mean that
 * tag must be present
 * it must not be an error
-* it's value must not be null
+* its value must not be null
 
 **Required on a field** mean that
 * field must be present
@@ -64,8 +64,7 @@ same meaning as input and update projections, i.e. to force clients to pass map 
 
 ## Request projections
 
-'Required' only applies to request output projections and enforces operation to somehow fulfill it's contract: required
-but missing field is an operation error.
+'Required' only applies to request output projections and enforces operation to somehow fulfill its contract: required but missing field is an operation error.
 
 'Required' can be put on `Data` tags and `RecordDatum` fields. Guarantees provided to response consumers by `required`
 are the same as for the operation projections: data must be present, it must not be an error or null. Constraints are a
