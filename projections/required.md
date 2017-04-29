@@ -71,17 +71,17 @@ are the same as for the operation projections: data must be present, it must not
 bit more relaxed for operation implementations: errors and null values are allowed, and framework will try to
 get rid of them by ~~sweeping them under the carpet~~ data tree pruning.
 
-| Required object | State        | Action                          |
-|-----------------|--------------|---------------------------------|
-| tag             | missing      | operation error, fail request   |
-| tag             | set to error | replace whole `Data` with error |
-| tag             | set to null  | replace whole `Data` with null  |
-| field           | missing      | operation error, fail request   |
-| `Datum` field   | set to error | replace whole record with error |
-| `Datum` field   | set to null  | replace whole record with null  |
+| Required object | State        | Action                                   |
+|-----------------|--------------|------------------------------------------|
+| tag             | missing      | operation error, fail request            |
+| tag             | set to error | remove `Data` (field, map or list entry) |
+| tag             | set to null  | remove `Data` (field, map or list entry) |
+| field           | missing      | operation error, fail request            |
+| `Datum` field   | set to error | replace whole record with error          |
+| `Datum` field   | set to null  | replace whole record with null           |
 
 Rules are applied recursively, bottom to top.
-This means that nulls and errors will bubble up until non-required field or tag is found and will become it's value. If
+This means that nulls and errors will bubble up until non-required field or tag is found and will become its value. If
 they bubble all the way up to the root then request fails.
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
