@@ -60,7 +60,10 @@ public class BooksCreateOperation extends AbstractCreateOperation {
 
       AuthorsBackend.AuthorData authorData = AuthorsBackend.get(authorId);
       if (authorData == null) {
-        bookIdList.addError(new ErrorValue(400, "Author with id " + authorId.getVal() + " not found"));
+        bookIdList.addError(new ErrorValue(
+            HttpStatusCode.BAD_REQUEST, 
+            "Author with id " + authorId.getVal() + " not found"
+        ));
       } else {
         BookId bookId = BooksBackend.addBook(title, authorId, plainText.getVal());
         bookIdList.add(bookId);
@@ -109,5 +112,6 @@ curl -s -g -X POST -d '[{"title":"Test","author":1}]' "http://localhost:8888/boo
 Error reading create request body: Required field 'text' is missing at line 1 column 29
 ```
 
+Next section: [adding update operation](library-update)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

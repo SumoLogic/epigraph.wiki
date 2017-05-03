@@ -76,9 +76,9 @@ get rid of them by ~~sweeping them under the carpet~~ data tree pruning.
 | tag             | missing      | operation error, fail request            |
 | tag             | set to error | remove `Data` (field, map or list entry) |
 | tag             | set to null  | remove `Data` (field, map or list entry) |
-| field           | missing      | operation error, fail request            |
+| `Datum` field   | missing      | operation error, fail request            |
 | `Datum` field   | set to error | replace whole record with error          |
-| `Datum` field   | set to null  | replace whole record with null           |
+| `Datum` field   | set to null  | replace whole record with error (404)    |
 
 Rules are applied recursively, bottom to top.
 This means that nulls and errors will bubble up until non-required field or tag is found and will become its value. If
