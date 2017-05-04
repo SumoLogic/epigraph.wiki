@@ -184,7 +184,7 @@ a `BookRecord.Value`. Implementation is straight-forward:
 
     if (bookData == null) {
       return BookRecord.type.createValue(
-          new ErrorValue(404, "No book with id " + bookId)
+          new ErrorValue(404, "No book with id " + bookId.getVal())
       );
     } else {
       BookRecord.Builder book = BookRecord.create();

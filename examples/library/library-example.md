@@ -11,6 +11,7 @@ with titles, author information and texts.
 - [Adding search action](library-search)
 - [Create action](library-create)
 - [Update action](library-update)
+- [Delete action](library-delete)
 
 <!-- todo add gradle setup + instructions -->
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

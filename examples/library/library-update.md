@@ -26,7 +26,7 @@ apply them on top of existing book state and write resuling instance back to the
 is then used to re-read updated instances and construct the response according to the output projection.
 ```java
 public class BooksUpdateOperation extends AbstractUpdateOperation {
-  protected BooksUpdateOperation(@NotNull UpdateOperationDeclaration declaration) {
+  BooksUpdateOperation(@NotNull UpdateOperationDeclaration declaration) {
     super(declaration);
   }
 
@@ -131,5 +131,6 @@ too would look like this:
 http://localhost:8888/books<[1,2](title,author:id)>[](title,author:id)
 ```
 
+Next section: [delete operation](library-delete)
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
