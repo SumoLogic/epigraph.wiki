@@ -343,13 +343,7 @@ public class LibraryServer {
     Undertow server = Undertow.builder()
         .addHttpListener(PORT, HOST)
         .setServerOption(UndertowOptions.DECODE_URL, false) // don't decode URLs
-        .setHandler(
-            new UndertowHandler(
-                buildLibraryService(),
-                IndexBasedTypesResolver.INSTANCE,
-                TIMEOUT
-            )
-        )
+        .setHandler(new UndertowHandler(buildLibraryService(), TIMEOUT))
         .build();
 
     server.start();
