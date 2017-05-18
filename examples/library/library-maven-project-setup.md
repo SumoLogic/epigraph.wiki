@@ -155,6 +155,7 @@ plus `exec-maven-plugin` so we can easily run the service:
     <plugin>
       <groupId>ws.epigraph</groupId>
       <artifactId>epigraph-java-maven-plugin</artifactId>
+      <configuration><server/></configuration>
     </plugin>
 
     <plugin>
@@ -168,6 +169,8 @@ plus `exec-maven-plugin` so we can easily run the service:
 
   </plugins>
 ```
+Epigraph plugin configuration includes an empty `<server/>` tag which tells to generate implementation stubs for all
+services.
 
 Next section: [schema module](library-schema)
 
