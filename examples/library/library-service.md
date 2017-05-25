@@ -11,8 +11,6 @@ mvn -pl library-service generate-sources
 All the manually written classes will be created in
 `src/main/java/ws/epigraph/examples/library` folder.
 
-<!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
-
 ## Authors backend
 Lets start by creating a mock backend to store authors information.
 It is very simple:

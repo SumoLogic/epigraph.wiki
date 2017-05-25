@@ -110,4 +110,6 @@ curl -s -g "http://localhost:8888/books[1,2,3](title)" | jq
 ]
 ```
 
+Next section: [client](library-client)
+
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

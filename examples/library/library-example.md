@@ -12,6 +12,7 @@ with titles, author information and texts.
 - [Create](library-create)
 - [Update](library-update)
 - [Delete](library-delete)
+- [Client](library-client)
 
 <!-- todo add gradle setup + instructions -->
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->

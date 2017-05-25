@@ -10,6 +10,15 @@
 - [Federation](federation)
 - Examples
     - [Library](library-example)
+        - [Project setup](library-maven-project-setup)
+        - [Schema](library-schema)
+        - [Service](library-service)
+        - [Running examples](library-running)
+        - [Adding search action](library-search)
+        - [Create](library-create)
+        - [Update](library-update)
+        - [Delete](library-delete)
+        - [Client](library-client)
 - Contributing
     - [Building](building)
     - [IntelliJ project setup](intellij-setup)
