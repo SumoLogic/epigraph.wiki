@@ -71,17 +71,46 @@ are the same as for the operation projections: data must be present, it must not
 bit more relaxed for operation implementations: errors and null values are allowed, and framework will try to
 get rid of them by ~~sweeping them under the carpet~~ data tree pruning.
 
-| Required object | State        | Action                                   |
-|-----------------|--------------|------------------------------------------|
-| tag             | missing      | operation error, fail request            |
-| tag             | set to error | remove `Data` (field, map or list entry) |
-| tag             | set to null  | remove `Data` (field, map or list entry) |
-| `Datum` field   | missing      | operation error, fail request            |
-| `Datum` field   | set to error | replace whole record with error          |
-| `Datum` field   | set to null  | replace whole record with error (404)    |
+| Object            | State        | Action                                   |
+|-------------------|--------------|------------------------------------------|
+| required tag      | missing      | operation error, fail request            |
+| required tag      | set to error | remove `Data` (field, map or list entry) |
+| optional self tag | set to error | remove `Data` (field, map or list entry) |
+| optional tag      | *            | keep as is                               |
+| required field    | missing      | operation error, fail request            |
+| required field    | set to error | replace whole record with error          |
+| required field    | set to null  | replace whole record with error (412)    |
+| optional field    | *            | keep as is                               |
+| required key      | missing      | operation error, fail request            |
+| required key      | set to error | replace whole map with error             |
+| required key      | set to null  | replace whole map with error (412)       |
+| optional key      | *            | keep as is                               |
+| list entry        | *            | keep as is                               |
 
 Rules are applied recursively, bottom to top.
 This means that nulls and errors will bubble up until non-required field or tag is found and will become its value. If
 they bubble all the way up to the root then request fails.
+
+More technically, this can be described as two functions:
+- `pruneData(data, projection) -> Keep | Fail | Replace(newData) | Remove` 
+- `pruneDatum(datum, projection) -> Keep | Fail | Replace(newDatum) | UseError(error)`
+
+with the following logic (first match wins)
+
+| Object                  | State         | Pruning result | Action                    |
+|-------------------------|---------------|----------------|---------------------------|
+| required tag/field/key  | missing       |                | return `Fail`             |
+| required tag            | set to error  |                | return `Remove`           |
+| tag                     |               | `Replace`      | replace                   |
+| required or `$self` tag |               | `UseError`     | return `Remove`           |
+| tag                     |               | `UseError`     | replace with error        |
+| required field/key      | set to error  |                | return `UseError`         |
+| required field/key      | set to `null` |                | return `UseError(412)`    |
+| field/key/list item     |               | `Replace`      | replace                   |
+| field/key               |               | `Remove`       | remove                    |
+| list item               |               | `Remove`       | replace item with `null`? |
+| *                       |               | `Keep`         | keep                      |
+| *                       |               | `Fail`         | fail request              |
+
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
