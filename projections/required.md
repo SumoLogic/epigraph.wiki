@@ -97,20 +97,22 @@ More technically, this can be described as two functions:
 
 with the following logic (first match wins)
 
-| Object                  | State         | Pruning result | Action                    |
-|-------------------------|---------------|----------------|---------------------------|
-| required tag/field/key  | missing       |                | return `Fail`             |
-| required tag            | set to error  |                | return `Remove`           |
-| tag                     |               | `Replace`      | replace                   |
-| required or `$self` tag |               | `UseError`     | return `Remove`           |
-| tag                     |               | `UseError`     | replace with error        |
-| required field/key      | set to error  |                | return `UseError`         |
-| required field/key      | set to `null` |                | return `UseError(412)`    |
-| field/key/list item     |               | `Replace`      | replace                   |
-| field/key               |               | `Remove`       | remove                    |
-| list item               |               | `Remove`       | replace item with `null`? |
-| *                       |               | `Keep`         | keep                      |
-| *                       |               | `Fail`         | fail request              |
+| Object                   | State         | Pruning result | Action                         |
+|--------------------------|---------------|----------------|--------------------------------|
+| required tag/field/key   | missing       |                | return `Fail`                  |
+| required tag             | set to error  |                | return `Remove`                |
+| required tag             | set to `null` |                | return `Remove`                |
+| tag                      |               | `Replace`      | replace                        |
+| required or `$self` tag  |               | `UseError`     | return `Remove`                |
+| tag                      |               | `UseError`     | replace with error             |
+| required field/key datum | set to error  |                | return `UseError`              |
+| required field/key datum | set to `null` |                | return `UseError(412)`         |
+| required field/key       |               | `Remove`       | return `UseError(412)`         |
+| field/key/list item      |               | `Replace`      | replace                        |
+| field/key                |               | `Remove`       | remove                         |
+| list item                |               | `Remove`       | remove item (changes indices!) |
+| *                        |               | `Keep`         | keep                           |
+| *                        |               | `Fail`         | fail request                   |
 
 
 <!-- vim: set spell foldlevel=3 tw=120 cc=121: -->
