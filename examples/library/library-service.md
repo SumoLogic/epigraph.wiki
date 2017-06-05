@@ -240,20 +240,20 @@ deletaging to `getAuthorRecord`:
     } else {
       AuthorRecord.Builder author = AuthorRecord.create();
 
-      if (authorData.firstName != null)
+      if (authorData.firstName != null || authorRecordProjection.firstName() != null)
         author.setFirstName(authorData.firstName);
 
-      if (authorData.middleName != null)
+      if (authorData.middleName != null || authorRecordProjection.middleName() != null)
         author.setMiddleName(authorData.middleName);
 
-      if (authorData.lastName != null)
+      if (authorData.lastName != null || authorRecordProjection.lastName() != null)
         author.setLastName(authorData.lastName);
 
       return author.asValue();
     }
   }
 ```
-Notice how name fields are only populated if non-`null` in the backend.
+Notice how name fields are only populated if non-`null` in the backend or requested by the projection.
 Setting them to `null` is different from not setting them: they will
 contain `null` values in the former and not exist at all in the latter
 case.
