@@ -154,8 +154,8 @@ Notice that nothing prevents lists from taking parameters, so it's not all bad:
 /folders/123/items;start=100;count=100(...)
 ```
 
-##Var-types
-Var-types are branching points too, with model aliases being selectors. For example
+##Entity types
+Entity types are branching points too, with model aliases being selectors. For example
 if a field supports multiple representations, then you can request one or more
 of those, with separate projections for each of them:
 ```

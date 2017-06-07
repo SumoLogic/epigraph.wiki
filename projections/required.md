@@ -5,7 +5,7 @@ projections may be marked as `required`. This page summarizes different usages a
 
 Before discussing what does it mean for something to be required let's see how Epigraph data is structured.
 
-(Var)`Data` is essentially a map from tags to their `Value`s, where `Value` holds either an `ErrorValue` or a `Datum`.
+(Entity)`Data` is essentially a map from tags to their `Value`s, where `Value` holds either an `ErrorValue` or a `Datum`.
 This means that every tag may be in one of the following states:
 * Absent
 * Contains a `Value` with `ErrorValue`

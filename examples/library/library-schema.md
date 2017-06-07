@@ -23,7 +23,7 @@ by any other schemas.
 ## Book types
 Book types definitions are
 ```
-vartype Book {
+entity Book {
   id: BookId
   `record`: BookRecord
 }
@@ -36,12 +36,12 @@ record BookRecord {
   text: Text
 }
 ```
-`vartype` is an Epigraph-specific thing which defines an "entity" type
+`entity` is an Epigraph-specific thing which defines an "entity" type
 with multiple possible representations.
-See [var-types](schema-overview#var-types) in schema overview for more
+See [entity-types](schema-overview#entity-types) in schema overview for more
 details and motivation.
 
-Var-type contains a set of tags and corresponding types. In our case
+Entity type contains a set of tags and corresponding types. In our case
 we have two tags: `id` with a type of `BookId` and `record` with a type
 of `BookRecord`. Notice how `record` is escaped with backticks because
 it also happens to be a keyword.
@@ -55,9 +55,9 @@ are always implicitly imported). `Author` and `Text` types are described
 below.
 
 ## Author types
-Author types follow the same var-type based design pattern
+Author types follow the same entity type based design pattern
 ```
-vartype Author {
+entity Author {
   id: AuthorId
   `record`: AuthorRecord
 }
@@ -74,7 +74,7 @@ record AuthorRecord {
 ## Text types
 Text types are a bit more interesting
 ```
-vartype Text {
+entity Text {
   plain: PlainText
 }
 
@@ -85,7 +85,7 @@ record PlainTextRange {
   count: Long
 }
 ```
-`Text` is a var-type because we want to allow a book to have multiple
+`Text` is a entity type because we want to allow a book to have multiple
 formats. For now it's only a plain text, but we could also have
 `html`, `pdf`, `epub` or `mobi`.
 
@@ -135,7 +135,7 @@ request, for example `/books/123` or `/books[1,2,3]` but not `/books` or
 
 Then goes map elements projection which tells which of the `BookRecord`
 fields are supported. `title` is a primitive and requries no further
-details. `author` is a var-type, and both of it's tags are supported,
+details. `author` is a entity type, and both of it's tags are supported,
 with explicit set of fields for the `record` tag.
 
 For `text` the only `plain` tag is supported, and for this tag two input

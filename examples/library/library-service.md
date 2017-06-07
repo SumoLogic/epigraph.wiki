@@ -214,7 +214,7 @@ requested by the client.
 
 ### buildAuthor
 `getAuthor` is also quite simple, with the only difference that
-`Author` is a var-type, so there is an extra-step:
+`Author` is a entity type, so there is an extra-step:
 ```java
   private static Author buildAuthor(AuthorId authorId, ReqOutputAuthorProjection authorProjection) {
     Author.Builder author = Author.create();

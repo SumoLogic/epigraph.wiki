@@ -10,7 +10,7 @@ Framework has a number features designed to help with these goals:
 
 - Expressive [domain model](schema) language. It supports semantic types,
   multiple inheritance, metadata and custom attributes
-- [Variable types](schema-overview#var-types) as a way to better support
+- [Entity types](schema-overview#entity-types) as a way to better support
     versioning and data federation.  Changing field type is no longer
     a backward-incompatible change
 - [Projections](projections) as a structured way of defining both implementation

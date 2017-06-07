@@ -44,12 +44,12 @@ Another example:
 ```
 if data is an instance of `B`, then this translates into `a(c, b) ~( Y(y), X(x) )`. Notice what happened to `X` and `Y`.
 
-## Var and non-var tails
-Polymorphic tails may be attached to both var and non-var types (models). Single `~` is used for model tails and double `~~`
-is used for var tails, this is required to keep projections syntax non-ambiguous.
+## Entity and model tails
+Polymorphic tails may be attached to both entity and model types (models). Single `~` is used for model tails and double `~~`
+is used for entity tails, this is required to keep projections syntax non-ambiguous.
 For instance if we have the following schema:
 ```
-vartype Person {
+entity Person {
   `record`: PersonRecord
 }
 
@@ -57,7 +57,7 @@ record PersonRecord {
   name: String
 }
 
-vartype User extends Person {
+entity User extends Person {
   override `record`: UserRecord
 }
 
@@ -67,10 +67,10 @@ record UserRecord extends PersonRecord {
 ```
 then the following tail combinations are possible:
 
-1. `:record(name)` -- no tails, simple var projection with a single model selected
-1. `:record(name)~~User:record(profile)` -- var tail
+1. `:record(name)` -- no tails, simple entity projection with a single model selected
+1. `:record(name)~~User:record(profile)` -- entity tail
 1. `:record(name)~UserRecord(profile)` -- model projection for `record` tag. Almost the same as `:(record(name)~UserRecord(profile))`
-1. `:record(name)~UserRecord(profile)~~User:record(profile)` -- both var tail for the whole entity and non-var tail just for the
+1. `:record(name)~UserRecord(profile)~~User:record(profile)` -- both entity tail for the whole entity and model tail just for the
 `record` tag are specified. Can make sense if entity can stay of `Person` type while it's `record` model can still be of
 `UserRecord` type.
 
@@ -101,7 +101,7 @@ This section describes normalized view, and later sections describe proper patte
 
 Normalized projections allow to easily get a full projection view for a specific type, without the need to further process the tails.
 For example, `(foo)~Bar(bar)` normalized for type `Bar` becomes just `(foo, bar)`. In Java implementation
-such transformation is performed by `GenVarProjection.normalizedForType(TypeApi)` or
+such transformation is performed by `GenEntityProjection.normalizedForType(TypeApi)` or
 `GenModelProjection.normalizedForType(DatumTypeApi)` method or by calling `...NormalizedTail()`
 method on generated request projections.
 
@@ -130,7 +130,7 @@ Here are a few examples given `Baz extends Bar` and `Bar extends Foo`
 
 Epigraph code dealing with data and projections usually follows the same pattern:
 ```
-processVarData(type: DataType, data: Data, projection: VarProjection) {
+processEntityData(type: DataType, data: Data, projection: EntityProjection) {
   foreach (tag, modelProjection) in projection: {
     processModelData(tag.type, data.get(tag), modelProjection)
   }
@@ -148,7 +148,7 @@ processModelData(type: DatumType, data: Datum, projection: ModelProjection) {
 
 processRecordModelData(type: RecordType, data: RecordDatum, projection: RecordModelProjection) {
   foreach (field, fieldProjection) in projection: {
-    processVarData(field.type, data.get(field), fieldProjection)
+    processEntityData(field.type, data.get(field), fieldProjection)
   }
 }
 
@@ -193,13 +193,13 @@ All the data processing functions now receive lists of projections instead of si
 sorted from most specific to least specific and should be processed in that order. Projection items (fields, tags, keys)
 may be present in more than one projection and should be carefully merged, with those coming first taking priority.
 
-### Var data processing
-`processVarData` now has to start by linearizing `VarProjection` tails with regard to passed `type`. If result is empty,
+### Entity data processing
+`processEntityData` now has to start by linearizing `EntityProjection` tails with regard to passed `type`. If result is empty,
 then tails are essentially ignored. Otherwise tags are processed from the most specific to least specific tails. For
 every tag it's model projections are collected from all the tails and are passed as a list to `processModelData`,
 together with the effective type
 ```
-processVarData(type: DataType, data:Data, projections:List[VarProjection]) {
+processEntityData(type: DataType, data:Data, projections:List[EntityProjection]) {
   allTails = projections.map(_.tails).flatten // collect all tails into a single list
   linearizedTails = reverse(linearizeTails(data.type, allTails)) // sorted from most to least specific, eg [C121,B12,A1]
 
@@ -237,11 +237,11 @@ For example, `processRecordModelData` may receive the following arguments:
 This tells that `data` must be treated as having type `T`, and output should be `{a: {x: X, y: Y}, b, c}`.
 Note that
 
-- `a` projection is `(x, y)`, due to `processVarData` receiving two projections for `a` field value
+- `a` projection is `(x, y)`, due to `processEntityData` receiving two projections for `a` field value
 - `b` is built with `param1 = v1` which takes priority over `v2`
 - `c` is built with `param2 = v3`
 
-Algorithm is similar to var processing, including linearization step for model-level tails.
+Algorithm is similar to entity type processing, including linearization step for model-level tails.
 ```
 processRecordModelData(type: RecordType, data: RecordDatum, projections: List[RecordModelProjection]) {
   allTails = projections.map(_.tails).flatten // collect all tails into a single list
@@ -256,12 +256,12 @@ processRecordModelData(type: RecordType, data: RecordDatum, projections: List[Re
     foreach field in projection unless processedFields contains field : {
       processedFields.add(field)
 
-      // collect var projections for `field`
+      // collect entity projections for `field`
       fieldProjections = []
       foreach (projection2 in projections)
         fieldProjections.append(projection2.get(field)) if projection2.contains(field)
 
-      processVarData(field.type, data.get(field), fieldProjections)
+      processEntityData(field.type, data.get(field), fieldProjections)
     }
   }
 }

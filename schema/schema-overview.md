@@ -14,13 +14,13 @@ as an example:
 
 Every entity can be described by multiple representations: ID, URI, record or
 even binary data like images. We can capture this concept by introducing
-_var-types_, collections of types that can act as different representations of
+_entity types_, collections of types that can act as different representations of
 the same entity.
 
 [[img/entities-inheritance.png]]<!--- todo: rename-->
 
-# Var-types
-`User` is a var-type that can be either `UserId` or `UserRecord`, `File` can
+# Entity types
+`User` is a entity type that can be either `UserId` or `UserRecord`, `File` can
 be either `FileId` or `FileRecord` and so on.
 
 Now we have records, fields and field types. `FileRecord.name` is probably
@@ -35,16 +35,16 @@ owner which is a `User`.
 `owner` field can hold any representation of a `User`, and so it's type should
 naturally be `User`.
 
-So now we can say that `User` is a var-type which can be either a `UserId` or
+So now we can say that `User` is a entity type which can be either a `UserId` or
 a `UserRecord`. When clients make requests for this field they have to
 specify one or more representations they want to deal with: either `UserId` or
 `UserRecord` or may be even both.
 
-Var-type is a collection of types that can act as different representations of
+Entity type is a collection of types that can act as different representations, or models of
 the same entity type. This is not always an "is-a" relationship, so we can't
 model it as inheritance, this is more of "can-be-a".
 
-Instances of var-types are internally modelled as records, with field names
+Instances of entity types are internally modelled as records, with field names
 being type aliases. For example `FileRecord.owner` of type `User` can contain
 ```JavaScript
 {
@@ -65,10 +65,8 @@ or both at the same time:
 }
 ```
 
-Fields that have var-types are called _pivotable_.
-
 # Versioning
-Var-types are a key concept for federator implementation, but they also help to
+Entity types are a key concept for federator implementation, but they also help to
 deal with backwards-incompatible changes in the models. Imagine `File.owner` was
 erroneously or historically typed as `UserId` disallowing any representations
 other than `UserId`. Changing it’s type to `UserRecord` would be an incompatible
@@ -108,7 +106,7 @@ Framework supports the following type kinds:
 - Enums. __still being worked on__
 - Maps with typed keys and values. Keys can't be pivotable, while values can
 - Lists with typed values
-- Var-types such as `User` which are named collections of aliased types that
+- Entity types such as `User` which are named collections of aliased types that
     can act as different representations of the same entity
 
 Inheritance is only allowed between types of the same kind. Multiple inheritance is
