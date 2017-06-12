@@ -16,7 +16,7 @@ Lets start by creating new module: `library-service`. Here's full `pom.xml`:
   <parent>
     <groupId>ws.epigraph.examples</groupId>
     <artifactId>examples-library</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.2-SNAPSHOT</version>
   </parent>
 
   <dependencies>
@@ -29,7 +29,7 @@ Lets start by creating new module: `library-service`. Here's full `pom.xml`:
     <dependency>
       <groupId>ws.epigraph</groupId>
       <artifactId>epigraph-java-http-client</artifactId>
-      <version>0.0.1-SNAPSHOT</version>
+      <version>0.0.2-SNAPSHOT</version>
     </dependency>
 
   </dependencies>

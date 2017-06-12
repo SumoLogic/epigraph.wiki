@@ -56,7 +56,7 @@ plugins that will be used by the modules:
   <plugin>
     <groupId>ws.epigraph</groupId>
     <artifactId>epigraph-maven-plugin</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.2-SNAPSHOT</version>
     <executions>
       <execution>
         <goals>
@@ -70,7 +70,7 @@ plugins that will be used by the modules:
   <plugin>
     <groupId>ws.epigraph</groupId>
     <artifactId>epigraph-java-maven-plugin</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.2-SNAPSHOT</version>
     <executions>
       <execution>
         <goals>
@@ -98,7 +98,7 @@ Then it declares a dependency on Epigrph built-in types
     <dependency>
       <groupId>ws.epigraph</groupId>
       <artifactId>epigraph-builtin-types-schema</artifactId>
-      <version>0.0.1-SNAPSHOT</version>
+      <version>0.0.2-SNAPSHOT</version>
     </dependency>
   </dependencies>
 ```
@@ -135,7 +135,7 @@ Second one is on Epigraph Undertow-based server implementation
   <dependency>
     <groupId>ws.epigraph</groupId>
     <artifactId>epigraph-java-http-server-undertow</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.2-SNAPSHOT</version>
   </dependency>
 ```
 And a simple backend for [SLF4J](https://www.slf4j.org/)
