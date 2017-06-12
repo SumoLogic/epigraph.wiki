@@ -39,6 +39,21 @@ CompletableFuture<..> transform(Data input, ReqOutputVarProjection outputProject
 }
 ```
 
+# another self
+```
+resource users: map[UserId,UserRecord] {
+  read {
+    trans={ type: "User", input: ":id", output: ":record" }
+    
+    // can we safely derive trans type as the most specific type having 'UserId' and 'UserRecord' as models?
+    // if we can safely derive all 3 ( fragile? )
+    // trans={ }
+    
+    outputProjection [](firstName)
+  }
+}
+```
+
 # best-friend
 
 ## option 1
