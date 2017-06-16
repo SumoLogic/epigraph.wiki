@@ -39,7 +39,7 @@ record PersonRecord {
 Transformer that converts `PersonId` to `PersonRecord` could look like this:
 ```
 transformer person: Person {
-  inputProjection :+id               // '+' makes it 'required' meaning it can't be an error or null
+  inputProjection :+id  // '+' makes it 'required' meaning it can't be an error or null
   outputProjection :`record`(firstName, lastName)
 }
 ```
