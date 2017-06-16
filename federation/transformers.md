@@ -1,18 +1,18 @@
 Transformers are the foundation of federation, they define data transformations that can be applied by the federator
-in order to achieve desired result starting with some initial data. For example there can be transformers for resolving
+to some initial data in order to achieve desired result. For example there can be transformers for resolving
 `PersonRecord` from `PersonId`, or for building `fullName` field from `firstName` and `lastName`.
 
 # Definition
 Every transformer is defined for some type `T` and is described by two projections: input and output. Transformer
-implementation takes data of type `T` conforming the input projection and produces another instance of `T` conforming
-the output projection.
+implementation takes data of type `T` conforming to input projection and produces another instance of `T` conforming
+to the output projection.
 
 Transfomers can be defined in Epigraph schema using `transformer` keyword and the following syntax:
 ```
 transformer <name> : <T> {
   <optional annotations>
-  inputProjection <input path of type T>
-  outputProjection <output path of type T>
+  inputProjection <input projection of type T>
+  outputProjection <output projection of type T>
 }  
 ```
 
@@ -44,12 +44,12 @@ transformer person: Person {
 }
 ```
 
-This transformer applies to `Person` entity type and can convert `id` model to `record` model, with `firstName` and
+This transformer applies to `Person` entity type and can convert it's `id` model to `record` model, with `firstName` and
 `lastName` fields populated.
 
 Another transformer could be responsible for best friend lookup:
 ```
-transformer person: Person {
+transformer bestFriend: Person {
   inputProjection :+id
   outputProjection :`record`(bestFriend:id)
 }
@@ -68,7 +68,7 @@ transformer fullName: PersonRecord {
 # Deriving transformers from read operations
 
 Read operations on `map`-typed resources can be treated as keys to values conversions. Transformers can
-be automatically derived from such operations as soon as we know a relationship between keys and values.
+be automatically derived from such operations as soon as we know how keys and values are related.
 
 For example consider `people` resource:
 ```
@@ -97,8 +97,11 @@ This says that
   - it takes `id` models as an input and translates them to map keys
   - operation output projection without key part becomes transformer output projection, 
     resulting in `:record(firstName, lastName)`
+    
+Transformer's `inputProjection` defines a path from transofmer type `Person` to map key type. `outputProjection`
+similarly defined a path from `Person` to map value type, which is empty in our case.
 
-Generated trasformer implementation will be calling read operation with proper parameters translation, with calls
+Generated trasformer implementation will be calling read operation with proper parameters translation, employing calls
 batching when possible.
 
 What if `people` resource was defined as a map from `PersonId` to `PersonRecord`? Read operation's output projection
@@ -173,8 +176,8 @@ resource RES_NAME: map[K,V] {
     outputProjection [ projection OP_KEY ] OP_VALUE
 
     transformer T_TYPE {
-      inputProjection T_INPUT_PREFIX
-      outputProjection T_OUTPUT_PREFIX
+      inputPath T_INPUT_PREFIX
+      outputPath T_OUTPUT_PREFIX
     }
   }
 }
@@ -188,7 +191,7 @@ where
   - `T_OUTPUT_PREFIX` is a path starting with type `T_TYPE` and ending with `V` type
   - Resource map keys may be `required`, but may not be `forbidden`
 
-a transformer can be derived
+a transformer can be derived:
 
 ```
 transformer T_NAME: T_TYPE {
