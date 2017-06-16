@@ -87,7 +87,7 @@ resource people: map[PersonId,Person] {
     outputProjection [required]:`record`(firstName,lastName)
     
     transformer: Person {
-      inputProjection :+id
+      inputPath :+id
     }
   }
 }
@@ -98,7 +98,7 @@ This says that
   - operation output projection without key part becomes transformer output projection, 
     resulting in `:record(firstName, lastName)`
     
-Transformer's `inputProjection` defines a path from transofmer type `Person` to map key type. `outputProjection`
+Transformer's `inputPath` defines a path from transofmer type `Person` to map key type. `outputPath`
 similarly defined a path from `Person` to map value type, which is empty in our case.
 
 Generated trasformer implementation will be calling read operation with proper parameters translation, employing calls
@@ -112,14 +112,14 @@ resource people: map[PersonId,PersonRecord] {
     outputProjection [required](firstName,lastName)
     
     transformer: Person {
-      inputProjection :+id
-      outputProjection :`record`
+      inputPath :+id
+      outputPath :`record`
     }
   }
 }
 ```
 Now we have to explictly tell that map values are `record` models of `Person` type. Operation's output projection
-will be appended to the transformer's `:record` output projection, with key part removed, giving the same result
+will be appended to the transformer's `:record` output path, with key part removed, giving the same result
 as before.
 
 Best friend operation can be modelled in two different ways. First one would be the same `people` resource, but a
@@ -131,7 +131,7 @@ resource people: map[PersonId,Person] {
     outputProjection :id
     
     transformer: Person {
-      inputProjection :+id
+      inputPath :+id
     }
   }
 }
@@ -146,9 +146,8 @@ request, but not for
 GET /people/1:record(firstName,bestFriend:id)
 ```
 
-Transformer's output
-projection will consist of operation path with key part removed, followed by operation's output projection, resulting
-in `:record/bestFriend:id`
+Transformer's output path will consist of operation path with key part removed, followed by operation's output
+projection, resulting in `:record/bestFriend:id`
 
 Another way to define best friend operation is
 ```
@@ -157,8 +156,8 @@ resource bestFriends: map[PersonId,PersonId] {
     outputProjection [required]
     
     transformer: Person {
-      inputProjection :id
-      outputProjection :record/bestFriend:id
+      inputPath :id
+      outputPath :record/bestFriend:id
     }
   }
 }
