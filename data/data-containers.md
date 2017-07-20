@@ -7,7 +7,7 @@ over-the-wire representations and unmarshalling back.
 In many cases there more than one implementation of data containers will be
 provided.
 
-#Raw containers
+# Raw containers
 Raw containers are generic implementations that don't depend on particular
 schema. They provide minimal type safety but a lot of run-time checks, they're
 mostly suitable for general-purpose framework and library code. Examples:
@@ -27,7 +27,7 @@ trait RawMapData(val schema: MapSchema, val meta: Option[RawData]) {
 Notice how there are pairs of `get` functions: one gives the default
 representation, another one takes a specific model to return.
 
-#Type safe containers
+# Type safe containers
 Type safe containers can come in different flavors with different degrees of
 type safety, depending on the implementation language. In many cases they are
 generated basing on the schema. For example they can look like this:
@@ -43,7 +43,7 @@ trait FileRecord {
 ```
 Typically that's what client code will be dealing with.
 
-#Value containers
+# Value containers
 Value containers such as record fields, union tags, map values or list entries
 are all structured in the same way. There are several nested layers of
 information:
