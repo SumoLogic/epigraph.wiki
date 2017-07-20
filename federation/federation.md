@@ -1,4 +1,4 @@
-#Intro
+# Intro
 Imagine we have a `users` service which can build a `UserId -> UserRecord` map
 
 [[img/fed1.png]]
@@ -32,7 +32,7 @@ what federation is doing. It should be able to support queries like
 ```
 with effective execution plan.
 
-#How does it work?
+# How does it work?
 Federation works by combining different _transformers_. A transformer is
 a function which transforms one entity representation into another, for example
 given a `User` as `UserId` it can return the same user as a record:
@@ -73,7 +73,7 @@ all the services are free to return time in millis, yet we can ask federator to
 prettify them by converting into formatted dates using any format string we
 like.
 
-##Injections
+## Injections
 Such architecture enables one interesting trick: what if we have a transformer
 that takes `User:UserId` and returns same user's twitter account:
 `User:UserRecord(twitter:URL)`? If framework allows to do this even though
