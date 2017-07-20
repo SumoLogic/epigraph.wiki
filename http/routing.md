@@ -1,4 +1,4 @@
-#HTTP operations routing
+# HTTP operations routing
 
 HTTP routing is responsible for parsing HTTP request and picking a service and
 an operation within this service which will process the request.
@@ -19,7 +19,7 @@ future.
 Third step is determining operation name. Epigraph operation name can be
 passed using optional `Epigraph-Operation` HTTP header.
 
-##If operation name is specified
+## If operation name is specified
 Look up operation by name and HTTP method combination.  Framework guarantees
 that there will be no more than one such operation (otherwise IDL validation
 fails).
@@ -27,12 +27,12 @@ fails).
 Note that this is the only way to invoke custom operations, as they must always
 be named.
 
-##If operation name is not specified
+## If operation name is not specified
 Framework has to pick one of the unnamed operations associated with the given
 HTTP method. This is done by parsing URL and finding an operation with the
 longest matching path (`opFieldPath`).
 
-###read requests
+### read requests
 Read requests URL format is
 
 ```
@@ -65,7 +65,7 @@ and operation output projection of `[](:(record (id,name)))` or wider.
 If there's more than one matching operation with the same path length, then the
 first one (by IDL declaration order) wins.
 
-###create, update and delete requests
+### create, update and delete requests
 
 For all but read operations request path is explicitly separated from request
 output projection in the URL.
