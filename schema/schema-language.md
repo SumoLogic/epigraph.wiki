@@ -15,7 +15,7 @@ Namespaces are used to organize types and resources into logical groups. They
 may also be translated by the code generators into appropriate language
 constructs such as packages.
 
-#Imports
+# Imports
 There are two kinds of imports: namespace imports and single type imports.
 
 Single type import makes one single type from another package available:
