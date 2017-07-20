@@ -1,4 +1,4 @@
-#Overview
+# Overview
 Projections define contracts on data, for instance what kind of data client
 expects from service or what kind of data service expects in the request as an
 input.
@@ -61,12 +61,12 @@ encoded, their real state is represented by a tree of projection building
 blocks. This tree can contain cycles, so technically it's a graph, but we will
 often call it a tree because in vast majority of cases it is indeed a tree.
 
-#Branching points and selectors
+# Branching points and selectors
 Projection is a recursive structure that allows to drill down into the data. Every
 step of this drill-down process is a branching point and involves one or more
 selectors specifying which branches to follow.
 
-##Records and fields
+## Records and fields
 For every record type we can specify which fields to pick, with further
 structure defined for every field. Fields are selectors, and field projections
 are different for all the fields. For example:
@@ -74,7 +74,7 @@ are different for all the fields. For example:
 /users/123(bestFriend:UserRecord(firstName),company:CompanyRecord(name))
 ```
 
-##Unions and tags
+## Unions and tags
 Unions are like records, but with tags instead of fields and a guarantee that
 only one tag is populated in the data instance. Therefore structure of the
 projection is exactly the same:
@@ -85,7 +85,7 @@ In this example `FolderRecord.items` is a list of `FolderItem` which is a union
 with two tags: `file` if it's a file and `folder` if it's a folder and we
 specify what to do for each of them.
 
-##Maps
+## Maps
 Map keys are selectors and single projection is specified for all the keys, not
 per-key. For example:
 ```
@@ -132,7 +132,7 @@ populated, for better or worse. Clients processing such heterogeneously shaped
 maps can get very confused, but on the other hand they will be working with
 their own weird request results.
 
-##Lists
+## Lists
 We don't allow specifying any selectors for lists, i.e. indices. For instance if
 `FolderRecord.items` is a list, then the following is **not** allowed:
 ```
@@ -154,7 +154,7 @@ Notice that nothing prevents lists from taking parameters, so it's not all bad:
 /folders/123/items;start=100;count=100(...)
 ```
 
-##Entity types
+## Entity types
 Entity types are branching points too, with model aliases being selectors. For example
 if a field supports multiple representations, then you can request one or more
 of those, with separate projections for each of them:
@@ -162,7 +162,7 @@ of those, with separate projections for each of them:
 /users/123(owner:(`record`(id,name),legacyRecord(id,oldName)))
 ```
 
-#Path transition point
+# Path transition point
 What is the difference between the following requests?
 ```
 /users/123/name
@@ -199,7 +199,7 @@ Data corresponding to the path part of the projection can be removed from the
 responses as in the examples above. It can be reconstructed back by the caller
 basing on the request projection.
 
-#Projection kinds
+# Projection kinds
 Projection come in different kinds, each built for it's own purpose.
 Topologically they are all the same, but they can hold different types of
 information in their nodes. Some examples:
