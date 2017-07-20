@@ -1,6 +1,6 @@
 # Intro
 Epigraph schema describes two things: type system and resources that use
-type-based projections to to declare operations. This document focuses on the
+type-based projections to declare operations. This document focuses on the
 type system.
 
 # Domain model
