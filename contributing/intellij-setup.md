@@ -24,7 +24,7 @@ Then install from zip found in `idea-plugin/build/distributions`
 - `Import project from external model`, select `Gradle`
 - On `Import Project` screen:
     - Check `Use auto-import`
-    - Make sure Gradle 3.0 or later is used
+    - Make sure Gradle 3.5 is used (4.0 or later is not supported yet)
     - Make sure Gradle JVM is set to Java 8
 - Select all modules when asked which modules to include in the project
 

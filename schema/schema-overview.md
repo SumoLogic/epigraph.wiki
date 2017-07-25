@@ -1,6 +1,6 @@
 # Intro
 Epigraph schema describes two things: type system and resources that use
-type-based projections to declare operations. This document focuses on the
+[projections] to declare operations. This document focuses on the
 type system.
 
 # Domain model
@@ -14,8 +14,8 @@ as an example:
 
 Every entity can be described by multiple representations: ID, URI, record or
 even binary data like images. We can capture this concept by introducing
-_entity types_, collections of types that can act as different representations of
-the same entity.
+_entity types_, collections of types that can act as different representations,
+or models of the same entity.
 
 [[img/entities-inheritance.png]]<!--- todo: rename-->
 
@@ -37,7 +37,7 @@ naturally be `User`.
 
 So now we can say that `User` is a entity type which can be either a `UserId` or
 a `UserRecord`. When clients make requests for this field they have to
-specify one or more representations they want to deal with: either `UserId` or
+specify one or more models they want to deal with: either `UserId` or
 `UserRecord` or may be even both.
 
 Entity type is a collection of types that can act as different representations, or models of
@@ -46,19 +46,19 @@ model it as inheritance, this is more of "can-be-a".
 
 Instances of entity types are internally modelled as records, with field names
 being type aliases. For example `FileRecord.owner` of type `User` can contain
-```JavaScript
+```JSON
 {
   'UserId' : data
 }
 ```
 or
-```JavaScript
+```JSON
 {
   'UserRecord' : data
 }
 ```
 or both at the same time:
-```JavaScript
+```JSON
 {
   'UserId' : data,
   'UserRecord' : data
@@ -68,7 +68,7 @@ or both at the same time:
 # Versioning
 Entity types are a key concept for federator implementation, but they also help to
 deal with backwards-incompatible changes in the models. Imagine `File.owner` was
-erroneously or historically typed as `UserId` disallowing any representations
+erroneously or historically typed as `UserId` disallowing any models
 other than `UserId`. Changing it’s type to `UserRecord` would be an incompatible
 change, but making it a `User` with two representations would work if there was
 a notion of a default representation. If default representation is set to be
@@ -95,6 +95,8 @@ based on one of the primitive types.
 
 # Supported types
 Framework supports the following type kinds:
+- Entity types such as `User` which are named collections of aliased types that
+    can act as different representations of the same entity
 - Primitives. Both built-in ones like `long` or `string` and user-defined ones
     like `UserId`. User-defined primitive types must be based on one of the
     built-it primitive types
@@ -104,18 +106,16 @@ Framework supports the following type kinds:
     parent instances are expected. In other words this is a real 'is-a'
     relationship. Inherited fields can be overridden to have more specific types.
 - Enums. __still being worked on__
-- Maps with typed keys and values. Keys can't be pivotable, while values can
+- Maps with typed keys and values. Keys can't be pivotable (can't be described by entity types), while values can
 - Lists with typed values
-- Entity types such as `User` which are named collections of aliased types that
-    can act as different representations of the same entity
+
+All non-entity (i.e. records, maps, lists, primitives) types are called model types.
 
 Inheritance is only allowed between types of the same kind. Multiple inheritance is
 supported.
 
-<!--- todo: add full diagram for the test schema, once default types are figured out -->
-
 # Metadata
-Any user-defined type can have metadata type associated with it. If such
+Any user-defined model type can have metadata type associated with it. If such
 association is defined then every instance of this type will have a (possibly
 empty) metadata instance along with it.
 
