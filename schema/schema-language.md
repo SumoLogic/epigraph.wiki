@@ -131,7 +131,34 @@ names etc.
 
 # Annotations
 
-todo
+Annotations are pieces of data attached to various schema parts: types, fields, operations etc. Annotations
+are identified by their types. Any schema type can act as an annotation. General syntax is:
+```
+@〈type reference〉 〈data expression〉
+```
+Where [type reference](#type-reference) is annotation type reference and [data expression](schema-data) is annotation
+value. Only one annotation of any given type can be attached to any schema part.
+
+`epigraph.annotations` namespace contains a few built-in annotations such as `Doc` and `Deprecated`.
+
+Annotation value is optional, type-specific default will be substituted if it's missing:
+- empty object for records/maps/lists
+- `true` for booleans
+- zero for numeric types
+- empty string for strings
+
+Examples:
+```
+record UserRecord {
+  @Doc "User data"
+  
+  name: Name
+  firstName: String {
+    @Deprecated { message: "use `name` instead", since: "1.3", replaceWith: "name" }
+  }
+  lastName: String { @Deprecated /* go figure why */ }
+}
+```
 
 # Type Declarations
 
@@ -185,7 +212,8 @@ Is an inline map declaration without a name. Syntax is
 ```
 map[〈model value type〉, 〈value type〉]
 ```
-Notable limitation here is that only model types can act as map keys, entity types are not allowed.
+Notable limitation here is that only model types can act as map keys, entity types are not allowed. Keys are also 
+disallowed to have [metadata](#metadata) associated with them.
 
 Examples:
 ```
@@ -305,6 +333,7 @@ Optional body is a list of [annotations](#annotations) enclosed in curly braces.
 
 Limitations:
 - only model types can act as map keys, entity types not allowed
+- map keys may not have [metadata](#metadata) associated with them
 - maps can only inherit maps with the same key/value types
 
 Examples:
@@ -380,5 +409,12 @@ supplement some.UserRecord with twitter.WithTwitterAccount
 ```
 
 ## Metadata
+All custom named names can have metadata type associated with them using `meta 〈type reference〉` clause. This allows
+actual data to have optional metadata associated with it at run time. Usual use case is passing pagination information
+such as cursors around.
+
+Some limitations: metadata types can only be model types (no entity types) and it must be *compatible* with parent
+types metadata. "Compatible" means that metadata types should form a hierarchy and our meta type should be
+at the bottom of it, i.e. be more specific than any of the parents.
 
 <!--- vim: set spell foldlevel=3: -->
