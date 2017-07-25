@@ -258,10 +258,77 @@ long UserId extends PersonId { @Doc "User ID" }
 ```
 
 ## Record
+Record type declaration syntax:
+```
+record 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+```
+Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
+`meta` is [metadata clause](#metadata).
+Optional body is a list of [annotations](#annotations) and field declarations enclosed in curly braces.
+
+Field declaration syntax:
+```
+⧼override⧽ 〈field name〉: 〈value type〉 ⧼field body⧽
+```
+*field name* obeys same rules as [type name](#type-name), but must start with a lower-case letter.
+
+Optional field body is a list of [annotations](#annotations) enclosed in curly braces.
+
+Examples:
+```
+record PersonRecord {
+  @Doc "Person record type"
+  id: PersonId
+  name: String
+}
+
+record UserRecord extends PersonRecord {
+  override id: UserId
+  profile: Url { @Doc "User profile URL" }
+}
+```
+
+Record type inherits all the fields from it's parents and there should be no type conflicts between them. 
+Type of the overriding field must be a sub-type of the overriden field (or be the same type).
+Annotations on overriding fields hide annotations coming from overriden fields.
+
+`override` modifier is optional, but a tag **must** override some other tag if it is present.
 
 ## Map
+Syntax:
+```
+map[〈model value type〉, 〈value type〉] 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+```
+Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
+`meta` is [metadata clause](#metadata).
+Optional body is a list of [annotations](#annotations) enclosed in curly braces.
+
+Limitations:
+- only model types can act as map keys, entity types not allowed
+- maps can only inherit maps with the same key/value types
+
+Examples:
+```
+map[UserId, UserRecord] UserMap meta Pagination {
+  @Doc "Users map"
+}
+```
 
 ## List
+Syntax:
+```
+list[〈value type〉] 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+```
+Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
+`meta` is [metadata clause](#metadata).
+Optional body is a list of [annotations](#annotations) enclosed in curly braces.
+
+Lists can only inherit lists with the same element types.
+
+Examples:
+```
+list[User] UsersList Pagination { @Doc "Users list" }
+```
 
 ## Inheritance
 Most of custom types support inheritance. Common limitation is that only type of the same *kind* may be inherited,
@@ -276,13 +343,13 @@ Inheritance relationship can be initiated by both child side (using `extends` cl
 (using `supplements` clause). It can also be declared using standalone `supplement` statement. This means that
 in addition to traditional way of defining subtypes, it is also possible to *inject* supertypes into already
 existing types.
-
+<!-- not sure this is needed, kind of obvious
 More formally, type `A` inherits type `B` if they are of the same kind and one of the following
 is true:
 - `A` extends `B`
 - `B` supplements `A`
 - `A` inherits `T`, and `T` inherits `B` (transitivity)
-
+-->
 Any [annotations](#annotations) specified for child types hide annotations of the same type coming from parent types.
 
 #### Extends clause
