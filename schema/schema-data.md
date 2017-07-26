@@ -6,7 +6,7 @@ Values can be created for all supported type kinds. Errors and metadata are not 
 ## Type specification
 Although in most cases value type follows from the context, e.g. annotation or parameter type, sometimes it is
 needed to specify value type explicitly, for instance if actual parameter value is a sub-type of declared parameter
-type. To allow this any value can be prepended by a type specification `〈type reference〉`, followed
+type. To allow this any value can be prepended by a type specification `<type reference>`, followed
 by `@` for primitives and `null`. 
 
 Examples:
@@ -41,9 +41,9 @@ MyType@-1
 ```
 
 ## Record
-Syntax: `⧼type⧽ { 〈fields〉 }`, where `⧼type⧽` is optional [type specification](#type-specification)
-and `〈fields〉` is a list of field values separated by optional commas. 
-Field value is `〈field name〉 : 〈data expression〉`.
+Syntax: `<type>? { <fields> }`, where `<type>?` is optional [type specification](#type-specification)
+and `<fields>` is a list of field values separated by optional commas. 
+Field value is `<field name> : <data expression>`.
 
 Examples:
 ```
@@ -52,9 +52,9 @@ UserRecord{ firstName: "Alfred", lastName: "Hitchcock" }
 ```
 
 ## Map
-Syntax: `⧼type⧽ ( 〈entries〉 )`, where `⧼type⧽` is optional [type specification](#type-specification)
-and `〈entries〉` is a list of map entries separated by optional commas.
-Map entry is `〈data expression〉 : 〈data expression〉`.
+Syntax: `<type>? ( <entries> )`, where `<type>?` is optional [type specification](#type-specification)
+and `<entries>` is a list of map entries separated by optional commas.
+Map entry is `<data expression> : <data expression>`.
 
 Examples:
 ```
@@ -62,8 +62,8 @@ RootsMap( 2: 1.41421, 1: 1, 0: 0, -1: null )
 ```
 
 ## List
-Syntax: `⧼type⧽ [ 〈entries〉 ]`, where `⧼type⧽` is optional [type specification](#type-specification)
-and `〈entries〉` is a list of data expressions separated by optional commas.
+Syntax: `<type>? [ <entries> ]`, where `<type>?` is optional [type specification](#type-specification)
+and `<entries>` is a list of data expressions separated by optional commas.
 
 Examples:
 ```
@@ -71,9 +71,9 @@ Examples:
 ```
 
 ## Entity
-Syntax: `⧼type⧽ < 〈entries〉 >`, where `⧼type⧽` is optional [type specification](#type-specification)
+Syntax: `〈type〉? < 〈entries〉 >`, where `〈type〉?` is optional [type specification](#type-specification)
 and `〈entries〉` is a list of tag values separated by optional commas. 
-Tag value is `〈tag name〉 : 〈data expression〉`.
+Tag value is `<tag name> : <data expression>`.
 
 Examples:
 ```

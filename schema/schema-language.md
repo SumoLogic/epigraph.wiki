@@ -5,20 +5,28 @@ ultimate source of truth for the syntax is `schema.bnf`._
 Epigraph schema files have an `.epigraph` extension and consist of a namespace
 declaration followed by imports followed by type and resource declarations.
 
+# Nomenclature
+In the following sections angle brackets will be used for
+[non-terminal](https://en.wikipedia.org/wiki/Terminal_and_nonterminal_symbols#Nonterminal_symbols)
+parts of the syntax, with optional parts followed by a question mark, for example: 
+
+```
+list[< value type>] <type name> <extends clause>?
+```
+
 # General syntax
 
+Schema file consists of:
+* Mandatory [namespace declaration](#namespace-declaration)
+* A list of [imports](#imports)
+* Arbitrary number of (type declarations)[#type-declarations], global named projections and resource declaraions
+
+General points
 * Schema is case-sensitive
 * White spaces have no semantics
 * Most of the commas are optional, for instance between field or parameter declarations
 * C++ style single and multi-line comments are supported
 
-In the following sections angle brackets will be used for
-[non-terminal](https://en.wikipedia.org/wiki/Terminal_and_nonterminal_symbols#Nonterminal_symbols)
-parts of the syntax, and curved brackets for optional parts, for example: 
-
-```
-list[〈 value type〉] 〈type name〉 ⧼extends clause⧽
-```
 
 # Namespace declaration
 Namespace declaration is mandatory and consists of a `namespace` keyword
@@ -134,7 +142,7 @@ names etc.
 Annotations are pieces of data attached to various schema parts: types, fields, operations etc. Annotations
 are identified by their types. Any schema type can act as an annotation. General syntax is:
 ```
-@〈type reference〉 〈data expression〉
+@<type reference> <data expression>
 ```
 Where [type reference](#type-reference) is annotation type reference and [data expression](schema-data) is annotation
 value. Only one annotation of any given type can be attached to any schema part.
@@ -198,7 +206,7 @@ each others entity models.
 #### Anonymous list 
 Is an inline list declaration without a name. Syntax is
 ```
-list[〈value type〉]
+list[<value type>]
 ```
 Examples:
 ```
@@ -210,7 +218,7 @@ list[list[list[Boolean]]]
 #### Anonymous map
 Is an inline map declaration without a name. Syntax is
 ```
-map[〈model value type〉, 〈value type〉]
+map[<model value type>, <value type>]
 ```
 Notable limitation here is that only model types can act as map keys, entity types are not allowed. Keys are also 
 disallowed to have [metadata](#metadata) associated with them.
@@ -229,7 +237,7 @@ types can't act as other entity models.
 
 Entity type declaration syntax:
 ```
-entity 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+entity <type name> <extends>? <supplements>? <meta>? <body>?
 ```
 Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
 `meta` is [metadata clause](#metadata).
@@ -237,7 +245,7 @@ Optional body is a list of [annotations](#annotations) and tag declarations encl
 
 Tag declaration syntax:
 ```
-⧼override⧽ 〈tag name〉: 〈model value type〉 ⧼tag body⧽
+<override>? <tag name>: <model value type> <tag body>?
 ```
 *tag name* obeys same rules as [type name](#type-name), but must start with a lower-case letter.
 
@@ -267,7 +275,7 @@ Annotations on overriding tags hide annotations coming from overriden tags.
 
 Primitive declaration syntax
 ```
-〈primitive kind〉 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+<primitive kind> <type name> <extends>? <supplements>? <meta>? <body>?
 ```
 Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
 `meta` is [metadata clause](#metadata).
@@ -288,7 +296,7 @@ long UserId extends PersonId { @Doc "User ID" }
 ## Record
 Record type declaration syntax:
 ```
-record 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+record <type name> <extends>? <supplements>? <meta>? <body>?
 ```
 Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
 `meta` is [metadata clause](#metadata).
@@ -296,7 +304,7 @@ Optional body is a list of [annotations](#annotations) and field declarations en
 
 Field declaration syntax:
 ```
-⧼override⧽ 〈field name〉: 〈value type〉 ⧼field body⧽
+<override>? <field name>: <value type> <field body>?
 ```
 *field name* obeys same rules as [type name](#type-name), but must start with a lower-case letter.
 
@@ -325,7 +333,7 @@ Annotations on overriding fields hide annotations coming from overriden fields.
 ## Map
 Syntax:
 ```
-map[〈model value type〉, 〈value type〉] 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+map[<model value type>, <value type>] <type name> <extends>? <supplements>? <meta>? <body>?
 ```
 Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
 `meta` is [metadata clause](#metadata).
@@ -346,7 +354,7 @@ map[UserId, UserRecord] UserMap meta Pagination {
 ## List
 Syntax:
 ```
-list[〈value type〉] 〈type name〉 ⧼extends⧽ ⧼supplements⧽ ⧼meta⧽ ⧼body⧽
+list[<value type>] <type name> <extends>? <supplements>? <meta>? <body>?
 ```
 Where `extends` is [extends clause](#extends-clause), `supplements` is [supplements clause](#supplements clause), 
 `meta` is [metadata clause](#metadata).
@@ -401,7 +409,7 @@ supplements some.UserRecord, some.other.PersonRecord
 #### Supplement statement
 Supplement statement allows to establish inheritance between types defined somewhere else. General syntax is
 ```
-supplement 〈comma-separated list of type references〉 with 〈type reference〉
+supplement <comma-separated list of type references> with <type reference>
 ```
 For example
 ```
@@ -409,12 +417,22 @@ supplement some.UserRecord with twitter.WithTwitterAccount
 ```
 
 ## Metadata
-All custom named names can have metadata type associated with them using `meta 〈type reference〉` clause. This allows
+All custom named names can have metadata type associated with them using `meta <type reference>` clause. This allows
 actual data to have optional metadata associated with it at run time. Usual use case is passing pagination information
 such as cursors around.
 
 Some limitations: metadata types can only be model types (no entity types) and it must be *compatible* with parent
 types metadata. "Compatible" means that metadata types should form a hierarchy and our meta type should be
 at the bottom of it, i.e. be more specific than any of the parents.
+
+# Projections
+
+## Named Projections
+
+## Output, Input and Delete Projections
+
+## Paths
+
+# Resource Declarations
 
 <!--- vim: set spell foldlevel=3: -->
