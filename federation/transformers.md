@@ -172,7 +172,7 @@ Given the following schema
 resource RES_NAME: map[K,V] {
   read OP_NAME {
     path OP_PATH
-    outputProjection [ projection OP_KEY ] OP_VALUE
+    outputProjection [ projection: OP_KEY ] OP_VALUE
 
     transformer T_TYPE {
       inputPath T_INPUT_PREFIX

@@ -19,7 +19,8 @@ list[< value type>] <type name> <extends clause>?
 Schema file consists of:
 * Mandatory [namespace declaration](#namespace-declaration)
 * A list of [imports](#imports)
-* Arbitrary number of (type declarations)[#type-declarations], global named projections and resource declaraions
+* Arbitrary number of (type declarations)[#type-declarations], 
+  [stand-alone named projections](#stand-alone-projections) and [resource declaraions](#resource-declarations)
 
 General points
 * Schema is case-sensitive
@@ -426,8 +427,101 @@ types metadata. "Compatible" means that metadata types should form a hierarchy a
 at the bottom of it, i.e. be more specific than any of the parents.
 
 # Projections
+Projections act as stencils on types limiting them to specific shapes. For every type kind there exists a projection
+kind, meaning there are [entity projections](#entity-projection) and [model projections](#model-projection).
+Model projection is either a record, a map, a list or a primitive projection.
 
-## Named Projections
+Projections always apply to some types which are either explicitly specified, as in
+[stand-alone projections](#stand-alone-projections), or follow from the context, for instance from a field or
+list element type.
+
+
+### Entity projection
+Entity projection applies to an [entity type](#entity-type) and contains a list of tags with their model projections.
+Syntax is:
+```
+:( <tags> )
+```
+Where `<tags>` is a list of tag projections separated by optional commas. Tag projection is a tag name
+followed by model projection, corresponding to tag model. For example:
+```
+:( id, `record` /* record projection goes here */ )
+```
+`id` is a primitive, so no further projection is specified. `record` is a keyword, so it has to be escaped.
+
+There's a simplified version if only one tag is needed: `:<tag projection>`, which allows to skip parenthesis. Example:
+```
+:`record` /* record projection here */
+```
+
+*TODO*: entity projections should have [body blocks](#projection-body-block) similar to model projections.
+This is currently missing from the framework.
+
+### Model projection
+Model projection is one of [record projection](#record-projection), [map projection](#map-projectin),
+[list projection](#list-projection) or [primitive projection](#primitive-projection). Each of them can be followed
+by a [body block](#projection-body-block) which contains projection properties. 
+
+### Record projection
+Record projection is a list of field projections in parenthesis. Field projection is a field name followed by
+entity or model projection, corresponding to field type.
+
+Example:
+```
+( id, firstName, lastName )
+```
+
+### Map projection
+Map projection syntax is
+```
+[ <key> ] ( <value projection> )
+```
+Braces around `value projection` are optional and are sometimes needed for clarity.
+
+`<key>` is a list of key specifications separated by optional commas. Each element is one of:
+* `required`, meaning that map keys are required and must be provided in the request
+* `forbidden`, meaning that map keys must not be explicitly specified in the request
+* [annotation](#annotations)
+* [parameter](#parameters)
+* key projection, specified using `projection` keyword followed by colon and key model projection. 
+Needed in rare cases when map key is a complex type and only some subset of this type is actually respected. Most
+prominent use case is deriving federation [transformers](transformers) from operations, in which case key projection
+becomes transformer input projection.
+
+### List projection
+### Primitive projection
+
+### Projection body block
+Projection body block is a list of projection properties, enclosed in curly braces. Supported properties
+depend on projection kind, full list is:
+* [Annotations](#annotations)
+* [Parameters](#parameters)
+* [Metadata](#metadata) value projection, for model projections. Specified using `meta` keyword followed
+by colon and metadata model projection
+* Default values, currently for input projections only. Specified using `default` keyword
+followed by colon and [data expression](schema-data).
+
+Example:
+```
+( id, firstName, lastName ) {
+  @Doc "User record projection. Only allowed to be requested by members"
+  @AllowedRoles [ "member" ]
+  
+  ;authToken: String  // optional parameter
+  
+  default: { firstName: "Alfred", lastName: "Hitchcock" }
+}
+```
+
+### Named projections
+
+### Parameters
+
+## Polymorphic tails
+
+## Projection annotations
+
+## Stand-alone Projections
 
 ## Output, Input and Delete Projections
 
