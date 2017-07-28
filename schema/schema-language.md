@@ -459,7 +459,7 @@ This is currently missing from the framework.
 
 ### Model projection
 Model projection is one of [record projection](#record-projection), [map projection](#map-projectin),
-[list projection](#list-projection) or [primitive projection](#primitive-projection). Each of them can be followed
+[list projection](#list-projection) or [primitive projection](#primitive-projection). Each of them can be prepended
 by a [body block](#projection-body-block) which contains projection properties. 
 
 ### Record projection
@@ -489,11 +489,28 @@ prominent use case is deriving federation [transformers](transformers) from oper
 becomes transformer input projection.
 
 ### List projection
+List projection syntax is
+```
+* ( <value projection> )
+```
+Braces around `value projection` are optional and are sometimes needed for clarity.
+
+Example:
+```
+( id, friends * ( id ) )
+```
+
 ### Primitive projection
+Primitive types don't have any structure, so projection contains of an optional [body block](#projection-body-block).
+
+Example:
+```
+( id { @Doc "this is 'id' field projection documentation" } )
+```
 
 ### Projection body block
-Projection body block is a list of projection properties, enclosed in curly braces. Supported properties
-depend on projection kind, full list is:
+Projection body block is a list of projection properties, enclosed in curly braces that can be placed before the
+projection. Supported properties depend on projection kind, full list is:
 * [Annotations](#annotations)
 * [Parameters](#parameters)
 * [Metadata](#metadata) value projection, for model projections. Specified using `meta` keyword followed
@@ -503,30 +520,177 @@ followed by colon and [data expression](schema-data).
 
 Example:
 ```
-( id, firstName, lastName ) {
+{
   @Doc "User record projection. Only allowed to be requested by members"
   @AllowedRoles [ "member" ]
   
   ;authToken: String  // optional parameter
   
   default: { firstName: "Alfred", lastName: "Hitchcock" }
-}
+} ( id, firstName, lastName )
 ```
 
 ### Named projections
+Any projection can be given a name, to do so prepend it with '$ <name> =' clause. Names are scoped by the projection
+and are not visible outside of it (except for named tails described below). '$<name>' can be used anywhere inside
+the same expression as a substitute for the original projection. For example:
+```
+( id, bestFriend $person = ( firstName, lastName ), worstEnemy $person )
+```
+
+This also allows to create recursive projections:
+```
+$person = ( id, bestFriend $person )
+```
+
+There's one special case when names are given to [polymorphic tails](#polymorphic tails), for instance
+```
+( id, name ) ~User $user = ( profile )
+```
+This creates a [stand-alone projection](#stand-alone projections) in the same scope as enclosing expression,
+containing [normalized version](polymorphic-tails#normalized-projections) of it. For this example we will get
+an implicitly defined
+```
+outputProjection $user :User = ( profile, id, name )
+```
 
 ### Parameters
+Projections may have parameter declarations attached to them, describing parameters that may come in the requests.
+Parameter declaration consists of parameter name, type, 'required' flag and parameter projection (which can be emtpy).
+Parameters can only contain model, not entity types. Syntax is:
+```
+; +? <name> : <type> <projection>
+```
+Optional `+` marks parameter is required: requests missing it will fail. Parameter name must be a lower-cased string.
+`<type>` is a model type name, and `<projection>` is corresponding model projection (which can contain annotations and
+default value).
+
+Examples:
+```
+; +authToken: String { @Doc "required authentication token" }
+; pagination: PaginationInfo { default: { start: 0, count: 10 } } ( +start, +count )
+```
 
 ## Polymorphic tails
+Both entity and model projections may be followed by so-called polymorphic tails which refine projections for
+specific subtypes. See [this page](polymorphic-tails) for in-depth description.
 
-## Projection annotations
+Syntax for entity and model projections is slightly different to disallow ambiguous expressions: model
+tails start with `~` while entity tails start with `:~`. Using models for simplicity, syntax is:
+```
+// single-tail case
+<projection> ~<type> <projection>
+
+// multi-tail case
+<projection> ~( <type1> <projection1>, <type2> <projection2> , ... )
+```
+
+For example:
+```
+( folderItem ( name ) ~( File ( permissions ), Folder ( parent ) ) ) 
+```
+Which will unfold into `(permissions, name)` for files and `(parent, name)` for folders.
+
+Notice how single-tail syntax allows to create chains using more and more specific types:
+```
+( a ~B (b) ~C (c) )
+// same as
+( a ~( B (b) ~C (c) ) )
+```
 
 ## Stand-alone Projections
+It is possible to define named projections for further reuse in other expressions. They can be
+declared in either [resource](#resource-declarations) scope, or on the top level. Visibility will
+be limited by the resource in the first case and by file in the second. It is not currently possible
+to import projections from other epigraph files.
+
+Syntax is:
+```
+<kind> <name>: <type> = +? <projection>
+```
+Where
+* `<kind>` is one of `outputProjection`, `inputProjection`, `deleteProjection`
+* `<name>` is projection name. Naming conventions are same as [type name](#type-name), but must start with a lower case
+* `<type>` is projection [type reference](#type-reference)
+* `+` is optional and is only allowed for delete projections, marking the whole object as deletable.
+* `<projection>` is actual projection definition. It can't have a [name](#named-projections) alias.
+
+Examples
+```
+inputProjection company: CompanyRecord = ( +name, address, url )
+outputProjection person: PersonRecord = ( id, bestFriend :`record` $person )
+```
 
 ## Output, Input and Delete Projections
+Operation projections come in 3 different kinds:
+* output projections describe something an operation can produce
+* input projections describe some input, for example a parameter or `CREATE` operation body
+* delete projections `DELETE` operation capabilities: what can or can not be deleted
+
+Their syntax is largely the same. Some of them have extra attributes outlined below.
+
+*It is very possible that in the future they will be merged into just one kind for simplicity*
+
+### Output projection
+Output projections don't have any extra attributes.
+
+### Input projection
+1. Model projections have 'required' flag meaning that they must be present in the input, if enclosing
+object is present too. Flag is set using `+` sign before model projection or entity tag name. `+` before
+a field makes all of it's models required.
+
+    Examples:
+    ```
+    ( 
+      +company :( 
+        id,
+        `record` (
+          +name,
+          ceo :(
+            +id,
+            `record` ( +name )
+          )
+        )
+      )
+    )
+    ```
+    This says:
+    * `company` field is required, with both of it's `id` and `record` models
+    * `company:record.name` is required
+    * `company:record.ceo` is optional
+    * if `ceo` is present: it's `id` model is required
+    * if `ceo` is present: it's `record` model is optional
+    * if `ceo:record` is present, then `ceo:record.name` is required
+
+1. Projections can have default values associated with them. See [projection body block](#projection-body-block).
+
+### Delete projection
+Delete entity projections have an extra "can delete" flag, telling if this entity can be deleted or not. In other
+words, if it can be a leaf node in the request delete projection. This can be specified using `+` sign
+* before fields in record projections, making fields deletable
+* after `[ <key> ]` section in map projections, making values deletable
+* after `*` in list projections, making list items deletable
+
+All leaf elements are implicitly marked as deletable.
+
+Framework currently doesn't allow to delete individual models.
+
+For example, given the following projection:
+```
+( avatar, +bestFriend ( firstName ), friends * + )
+```
+It is possible to delete
+* avatar
+* best friend's name
+* best friend itself
+* elements of the friends list
+
+Unlink/delete sematics is to be established by the operation and can be controlled using additional parameters.
 
 ## Paths
+TBD
 
 # Resource Declarations
+TBD
 
 <!--- vim: set spell foldlevel=3: -->
