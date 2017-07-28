@@ -8,12 +8,13 @@ Overview:
 ## Installing Epigraph plugin
 Either download from [github](https://github.com/SumoLogic/epigraph/) or build with gradle:
 ```
-gradle -c settings-bootstrap.gradle publishGradlePlugins   # if not performed already
-gradle :idea-plugin:buildPlugin
+./gradlew -c settings-bootstrap.gradle publishGradlePlugins   # if not performed already
+./gradlew :idea-plugin:buildPlugin
 ```
 Then install from zip found in `idea-plugin/build/distributions`
 
 ## Importing Maven project
+- Run `./mvnw clean install -Plight-psi,main`
 - On new welcome screen: `Open`
 - Navigate to checked out project
 - Press `Reimport All Maven Projects` button in the `Maven Projects` tool window

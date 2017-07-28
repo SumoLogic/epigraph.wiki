@@ -9,13 +9,13 @@ cd epigraph
 
 ## Maven
 ```
-mvn clean install
+./mvnw clean install -Plight-psi,main
 ```
 
 ## Gradle
 - Publish epigraph gradle plugins with dependencies
 ```
-gradle -c settings-bootstrap.gradle publishGradlePlugins
+./gradlew -c settings-bootstrap.gradle publishGradlePlugins
 ```
 
 - Build the project
@@ -25,7 +25,7 @@ gradle clean build
 
 - To build IDEA plugin only
 ```
-gradle :idea-plugin:buildPlugin
+./gradlew :idea-plugin:buildPlugin
 ```
 Plugin zip file will be located in `epigraph/project/idea-plugin/build/distributions`
 

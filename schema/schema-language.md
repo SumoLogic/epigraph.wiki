@@ -11,7 +11,7 @@ In the following sections angle brackets will be used for
 parts of the syntax, with optional parts followed by a question mark, for example: 
 
 ```
-list[< value type>] <type name> <extends clause>?
+list[<value type>] <type name> <extends clause>?
 ```
 
 # General syntax
@@ -20,7 +20,8 @@ Schema file consists of:
 * Mandatory [namespace declaration](#namespace-declaration)
 * A list of [imports](#imports)
 * Arbitrary number of (type declarations)[#type-declarations], 
-  [stand-alone named projections](#stand-alone-projections) and [resource declaraions](#resource-declarations)
+  [stand-alone named projections](#stand-alone-projections), [resource declaraions](#resource-declarations)
+  and [transformers](#transformers)
 
 General points
 * Schema is case-sensitive
@@ -138,6 +139,17 @@ names etc.
 `vartype`
 `with`
 
+# Naming conventions
+Names given to types, resources, fields etc must follow certain naming conventions.
+
+Any name is either a
+- string that starts with a letter, only contains letters or digits and is not one of the [keywords](#keywords)
+- or an arbitrary string of any characters except backticks, enclosed in backticks
+
+Keep in mind that codegens may not be happy if you go too creative with the latter case.
+
+Type names must start with an upper case. All other names must start with a lower case.
+
 # Annotations
 
 Annotations are pieces of data attached to various schema parts: types, fields, operations etc. Annotations
@@ -181,15 +193,8 @@ Type declarations allow to define new custom named types. Custom type can be one
 
 Further definitions will be using a few building blocks:
 
-#### Type name
-Type name is either a
-- string that starts with an upper case letter, only contains letters or digits and is not one of the [keywords](#keywords)
-- or an arbitrary string of any characters except backticks, enclosed in backticks
-
-Keep in mind that codegens may not be happy if you go too creative with the latter case.
- 
 #### Type reference
-Type reference is a [type name](#type-name) that can be [resolved](#resolution-sequence), for instance
+Type reference is a [type name](#naming-conventions) that can be [resolved](#resolution-sequence), for instance
 `String` or `foo.bar.Baz`
 
 #### Value type
@@ -248,7 +253,7 @@ Tag declaration syntax:
 ```
 <override>? <tag name>: <model value type> <tag body>?
 ```
-*tag name* obeys same rules as [type name](#type-name), but must start with a lower-case letter.
+*tag name* obeys usual [naming convetions](#naming-conventions).
 
 Optional tag body is a list of [annotations](#annotations) enclosed in curly braces.
 
@@ -307,7 +312,7 @@ Field declaration syntax:
 ```
 <override>? <field name>: <value type> <field body>?
 ```
-*field name* obeys same rules as [type name](#type-name), but must start with a lower-case letter.
+*field name* follows [naming conventions](#naming-conventions).
 
 Optional field body is a list of [annotations](#annotations) enclosed in curly braces.
 
@@ -610,7 +615,7 @@ Syntax is:
 ```
 Where
 * `<kind>` is one of `outputProjection`, `inputProjection`, `deleteProjection`
-* `<name>` is projection name. Naming conventions are same as [type name](#type-name), but must start with a lower case
+* `<name>` is projection name. Usual [naming conventions](#naming-conventions) apply
 * `<type>` is projection [type reference](#type-reference)
 * `+` is optional and is only allowed for delete projections, marking the whole object as deletable.
 * `<projection>` is actual projection definition. It can't have a [name](#named-projections) alias.
@@ -688,9 +693,97 @@ It is possible to delete
 Unlink/delete sematics is to be established by the operation and can be controlled using additional parameters.
 
 ## Paths
-TBD
+Paths are special kind of projections used in operation declarations. Main concept is that branching is not allowed, 
+meaning that entity projections must have exactly one tag and record projections must have exactly one field.
+List and primitive projections may not be part of the path.
+
+Entity path syntax is
+```
+:<tag> <body>? <path>
+```
+Where `<tag>` is tag name, `<body>` is optional [body block](#projection-body-block) and `<path>` is a
+model path.
+
+Record path path is
+```
+/ <field> <path>
+```
+Where `<field>` is a field name and `<path>` is field value path.
+
+Map path is
+```
+. <key>? <path>
+```
+Where `<path>` is map values path and `<key>` is optional block with key attributes. It is similar to what
+[map projection](#map-projection) has, but can't contain `forbidden` or `required` specifications (since all
+path keys are always requried). In other words it can contain [annotations](#annotations),
+[parameters](#parameters) and a key projection.
+
+As an example imagine a resource of `map[PersonId,Person]` type. If we need a separate operation
+which will be invoked for requests like
+```
+/users/123:record/twitterAccount
+```
+then we can define it with the following path:
+```
+. :`record` / twitterAccount
+```
 
 # Resource Declarations
-TBD
+Schema file can contain one or more resource declarations. Each resource has a name, a type and a number of
+operations defined:
+```
+resource <name> : <type> {
+  <body>
+}
+```
+`<name>` is resource name, see [naming conventions](#naming-conventions). 
+
+`<type>` is resource [value type](#value-type). By default all operation projections and paths start with this type.
+
+`<body>` is a list of [projection](#stand-alone projections) and [operation](#operations) defitions, separated
+by optional commas.
+
+## Operations
+There are 5 different operation kinds supported by the framework: `read`, `create`, `update`, `delete`
+and `custom`. Their declarations syntax is slightly different, but follow the same pattern:
+```
+<kind> <name>? {
+  <body>
+}
+```
+
+`<kind>` is one of the kinds listed above.
+
+`<name>` is operation name, following usual [naming conventions](#naming-conventions). It is optional in all cases except for `custom` operation.
+There can be more than one unnamed operation, but their projections must be different so that [routing algorithm](routing) can pick the right one.
+Operation names must be unique inside the resource.
+
+`<body>` consists of body parts separated by optional commas. Supported [parts](#operation-body-parts)
+vary depending on operation kind.
+
+### Read operation
+Supported body parts: [path](#operation-path), [output projection](#operation-output-projection)
+and [annotations](#annotations).
+
+HTTP method is always `GET`
+
+### Create operation
+### Update operation
+### Delete operation
+### Custom operation
+
+### Operation body parts
+This section contains full list of supported operation body parts, with their applicability rules.
+
+#### Operation method
+#### Operation path
+#### Operation output type
+#### Operation output projection
+#### Operation input type
+#### Operation input projection
+
+
+# Transformers
 
 <!--- vim: set spell foldlevel=3: -->
