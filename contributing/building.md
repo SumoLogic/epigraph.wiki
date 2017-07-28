@@ -13,6 +13,8 @@ cd epigraph
 ```
 
 ## Gradle
+Gradle version 3.5 is required, 4.x not supported yet.
+
 - Publish epigraph gradle plugins with dependencies
 ```
 ./gradlew -c settings-bootstrap.gradle publishGradlePlugins
@@ -20,7 +22,7 @@ cd epigraph
 
 - Build the project
 ```
-gradle clean build
+./gradlew clean build
 ```
 
 - To build IDEA plugin only
