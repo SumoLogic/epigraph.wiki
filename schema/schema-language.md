@@ -193,23 +193,25 @@ Type declarations allow to define new custom named types. Custom type can be one
 
 Further definitions will be using a few building blocks:
 
-#### Type reference
+## Type declaration building blocks
+
+### Type reference
 Type reference is a [type name](#naming-conventions) that can be [resolved](#resolution-sequence), for instance
 `String` or `foo.bar.Baz`
 
-#### Value type
+### Value type
 Value type is an entity [type reference](#type-reference) or [model value type](#model-value-type).
 It describes a field, map entry or a list element type: it can be a either a type
 reference, or an inline anonymous map or list declaration. 
 
-#### Model value type
+### Model value type
 Model value type is a model [type reference](#type-reference) or an [anonymous map](#anonymous-map) or an 
 [anonymous list](#anonymous-list).
 It is a subset of a [value type](#value-type) that can't
 resolve to an entity type and is used for entity tags. This is important because entity types can't act as
 each others entity models.
 
-#### Anonymous list 
+### Anonymous list
 Is an inline list declaration without a name. Syntax is
 ```
 list[<value type>]
@@ -221,7 +223,7 @@ list[some.Type]
 list[list[list[Boolean]]]
 ```
 
-#### Anonymous map
+### Anonymous map
 Is an inline map declaration without a name. Syntax is
 ```
 map[<model value type>, <value type>]
@@ -234,7 +236,6 @@ Examples:
 map[String, String]
 map[some.UserId, some.UserRecord]
 ```
-
 
 ## Entity Type
 Entity types describe entities that may have multiple representations, or models. Models are identified
