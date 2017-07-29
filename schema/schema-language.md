@@ -745,7 +745,6 @@ resource <name> : <type> {
 `<body>` is a list of [projection](#stand-alone projections) and [operation](#operations) defitions, separated
 by optional commas.
 
-## Operations
 There are 5 different operation kinds supported by the framework: `read`, `create`, `update`, `delete`
 and `custom`. Their declarations syntax is slightly different, but follow the same pattern:
 ```
@@ -763,7 +762,7 @@ Operation names must be unique inside the resource.
 `<body>` consists of body parts separated by optional commas. Supported [parts](#operation-body-parts)
 vary depending on operation kind.
 
-### Read operation
+## Read operation
 Supported operation body parts: [path](#operation-path), [output projection](#operation-output-projection)
 and [annotations](#annotations).
 
@@ -805,7 +804,7 @@ resource users: map[UserId, User] {
 }
 ```
 
-### Create operation
+## Create operation
 Supported operation body parts: [path](#operation-path),
 [output type](#operation-output-type),
 [output projection](#operation-output-projection),
@@ -842,7 +841,7 @@ resource users: map[UserId, User] {
 }
 ```
 
-### Update operation
+## Update operation
 Supported operation body parts: [path](#operation-path),
 [output type](#operation-output-type),
 [output projection](#operation-output-projection),
@@ -880,7 +879,7 @@ resource users: map[UserId, User] {
 }
 ```
 
-### Delete operation
+## Delete operation
 Supported operation body parts: [path](#operation-path),
 [output type](#operation-output-type),
 [output projection](#operation-output-projection),
@@ -891,14 +890,30 @@ Delete operations use delete projections to describe what can be deleted. Delete
 projection is mandatory and must start with resource type or, if path is present,
 with path tip type.
 
-### Custom operation
+Output projection describes operation output. It should also
+start with the path tip type or resource type and can be tweaked
+using [output type](#operation-output-type) declaration.
 
-### Operation body parts
+## Custom operation
+Custom operations support all possible [operation body parts](#operation-body-parts):
+* [HTTP method](#operation-method)
+* Optional [path](#operation-path)
+* Optional [output type](#operation-output-type)
+* Optional [output projection](#operation-output-projection)
+* Optional [input type](#operation-input-type)
+* Optional [input projection](#operation-input-projection)
+
+Operation name and HTTP method are mandatory. Semantics of the operation
+are completely up to the implementation.
+
+## Operation body parts
 This section contains full list of supported operation body parts, with their applicability rules.
 
-#### Operation method
+### Operation method
+Operation method defines HTTP method for the operation, if invoked using HTTP interface.
+One of `GET`, `POST`, `PUT`, `CREATE` or `DELETE`.
 
-#### Operation path
+### Operation path
 Operation path allows to implement operations that apply only to a certain part
 of the resource type, and path defines where this part starts relative to resource type.
 
@@ -908,13 +923,58 @@ tip type becomes input/output projection type, unless overriden by input/output 
 This allows to break big operations into smaller ones, only responsible for certain subsets
 of the resource, and later merge them together using server-side [federation](federation).
 
-#### Operation output type
-#### Operation output projection
-#### Operation input type
-#### Operation input projection
-#### Operation delete projection
+### Operation output type
+Operation output type override. Overrides resource type (or path tip type, if path is provided).
+Syntax:
+```
+outputType <type>
+```
+
+### Operation output projection
+Operation [output projection](#output-projection). Describes what an operation
+can produce as an output. Can be omitted in primitive cases. Syntax:
+```
+outputProjection <projection>
+```
+
+Should start with
+* [output type](#operation-output-type), if specified
+* else with [path](#operation-path) tip type, if path is specified
+* else with resource type
+
+### Operation input type
+Operation input type override. Overrides resource type (or path tip type, if path is provided).
+Syntax:
+```
+inputType <type>
+```
+
+### Operation input projection
+Operation [input projection](#input-projection). Describes what an operation
+takes as an input (HTTP request body in case of HTTP). Can be omitted in primitive cases.
+Syntax:
+```
+inputProjection <projection>
+```
+
+Should start with
+* [input type](#operation-input-type), if specified
+* else with [path](#operation-path) tip type, if path is specified
+* else with resource type
+
+### Operation delete projection
+Operation [delete projection](#delete-projection). Describes what an operation
+can delete. Syntax:
+```
+deleteProjection <projection>
+```
+
+Should start with
+* [path](#operation-path) tip type, if path is specified
+* else with resource type
 
 
 # Transformers
+See [federation/transformers](transformers)
 
 <!--- vim: set spell foldlevel=3: -->
