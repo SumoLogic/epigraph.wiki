@@ -21,16 +21,19 @@ passed using optional `Epigraph-Operation` HTTP header.
 
 ## If operation name is specified
 Look up operation by name and HTTP method combination.  Framework guarantees
-that there will be no more than one such operation (otherwise IDL validation
+that there will be no more than one such operation (otherwise schema validation
 fails).
 
 Note that this is the only way to invoke custom operations, as they must always
 be named.
 
 ## If operation name is not specified
-Framework has to pick one of the unnamed operations associated with the given
-HTTP method. This is done by parsing URL and finding an operation with the
-longest matching path (`opFieldPath`).
+In this case operations (both named and unnamed) are sorted by their paths
+in descending order and request is applied to them one by one. The first
+one that allows to correctly parse the request wins.
+
+In general it is suggested to give meaningful names to operations and
+include them in requests, this way routing includes no guesswork.
 
 ### read requests
 Read requests URL format is

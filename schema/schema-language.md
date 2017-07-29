@@ -763,25 +763,155 @@ Operation names must be unique inside the resource.
 vary depending on operation kind.
 
 ### Read operation
-Supported body parts: [path](#operation-path), [output projection](#operation-output-projection)
+Supported operation body parts: [path](#operation-path), [output projection](#operation-output-projection)
 and [annotations](#annotations).
 
-HTTP method is always `GET`
+HTTP method is always `GET` and output type is always a resource type. [Path](#operation-path) is optional and, if present,
+output [projection](#operation-output-projection) must start with the path tip type.
+
+Examples:
+```
+resource users: map[UserId, User] {
+  // default read operation
+  read {
+    // applies to the map[UserId, User] type
+    outputProjection [ required ] :(            // map keys are required
+      id,
+      `record` ( firstName, lastName )
+    )
+  }
+  
+  // named read with input parameter
+  read searchByName {
+    @Doc "User search by name operation"
+
+    outputProjection {
+      // required parameter declaration
+      ;name: UserRecord (firstName, lastName)
+    } [ forbidden ] :(  // keys are forbidden, only '*' can be requested
+      id,
+      `record` ( firstName, lastName )
+    )
+  }
+  
+  
+  // read with path
+  read {
+    path .:record/bestFriend
+    // output projection applies to best friend entity
+    outputProjection :(id, `record` (firstName) )
+  }
+}
+```
 
 ### Create operation
+Supported operation body parts: [path](#operation-path),
+[output type](#operation-output-type),
+[output projection](#operation-output-projection),
+[input type](#operation-input-type),
+[input projection](#operation-input-projection)
+and [annotations](#annotations).
+
+Input projection describes what request bodies must look like. Certain
+parts of input can be marked as required using `+` sign, request missing them will fail.
+Input projection start with path tip type, if path is present, otherwise with resource
+type. This can be overriden using [operation input type](#operation-input-type) declaration.
+
+Output projection describes operation output. It should also
+start with the path tip type or resource type and can be tweaked
+using [output type](#operation-output-type) declaration.
+
+Example
+```
+resource users: map[UserId, User] {
+  create {
+    @Doc "Users create operation"
+
+    // input type can't be a map because UserIds are unknown yet
+    inputType list[UserRecord]
+    inputProjection *(
+      +firstName,  // required
+      lastName     // optional
+    )
+    
+    // output is a list of created user IDs (or errors)
+    outputType list[UserId]
+    // output projection is trivial and can be skipped in this case
+  }
+}
+```
+
 ### Update operation
+Supported operation body parts: [path](#operation-path),
+[output type](#operation-output-type),
+[output projection](#operation-output-projection),
+[input type](#operation-input-type),
+[input projection](#operation-input-projection)
+and [annotations](#annotations).
+
+Input projection is mandatory and describes what request bodies must look like. Certain
+parts of input can be marked as required using `+` sign, request missing them will fail.
+Input projection start with path tip type, if path is present, otherwise with resource
+type. This can be overriden using [operation input type](#operation-input-type) declaration.
+
+Output projection describes operation output. It should also
+start with the path tip type or resource type and can be tweaked
+using [output type](#operation-output-type) declaration.
+
+Example
+```
+resource users: map[UserId, User] {
+  create {
+    @Doc "Users update operation"
+
+    // keys must be provided in the request
+    inputProjection [ required ] (
+      :`record` ( firstName, lastName )
+    )
+    
+    // keys can't be requested for output, they will always
+    // be the same as in the input
+    outputProjection [ forbidden ] :(
+      id,
+      :`record` ( firstName, lastName )
+    )
+  }
+}
+```
+
 ### Delete operation
+Supported operation body parts: [path](#operation-path),
+[output type](#operation-output-type),
+[output projection](#operation-output-projection),
+[delete projection](#operation-delete-projection)
+and [annotations](#annotations).
+
+Delete operations use delete projections to describe what can be deleted. Delete
+projection is mandatory and must start with resource type or, if path is present,
+with path tip type.
+
 ### Custom operation
 
 ### Operation body parts
 This section contains full list of supported operation body parts, with their applicability rules.
 
 #### Operation method
+
 #### Operation path
+Operation path allows to implement operations that apply only to a certain part
+of the resource type, and path defines where this part starts relative to resource type.
+
+Path always starts with resource type and provides a pattern for request path to match. Path
+tip type becomes input/output projection type, unless overriden by input/output type.
+
+This allows to break big operations into smaller ones, only responsible for certain subsets
+of the resource, and later merge them together using server-side [federation](federation).
+
 #### Operation output type
 #### Operation output projection
 #### Operation input type
 #### Operation input projection
+#### Operation delete projection
 
 
 # Transformers
