@@ -630,15 +630,17 @@ outputProjection person: PersonRecord = ( id, bestFriend :`record` $person )
 ## Output, Input and Delete Projections
 Operation projections come in 3 different kinds:
 * output projections describe something an operation can produce
-* input projections describe some input, for example a parameter or `CREATE` operation body
+* input projections describe some input, for example a parameter value or `CREATE` operation body
+* update projections describe `UPDATE` operation body.
 * delete projections `DELETE` operation capabilities: what can or can not be deleted
 
-Their syntax is largely the same. Some of them have extra attributes outlined below.
-
-*It is very possible that in the future they will be merged into just one kind for simplicity*
+Their syntax is the same, with the only difference being the semantics of `+` flag
+which can be put on fields and tags.
 
 ### Output projection
-Output projections don't have any extra attributes.
+`+` on output projection specifies which parts constitute default output projection. If something,
+for instance a field, is marked with `+`, then this field and everything up to it will be included
+in the default projection. See [default projections](#default-projections) for more details.
 
 ### Input projection
 1. Model projections have 'required' flag meaning that they must be present in the input, if enclosing
@@ -669,6 +671,33 @@ a field makes all of it's models required.
     * if `ceo:record` is present, then `ceo:record.name` is required
 
 1. Projections can have default values associated with them. See [projection body block](#projection-body-block).
+
+### Update projections
+Update operation is actually a combination of 'replace' and 'patch' operations. By default
+'patch' is used. For example a request like this one
+```
+PUT /companies/123:record(name)
+```
+Will patch company record changing only `name` field. If we want to replace company
+record then `+` flag should be used:
+```
+PUT /companies/123:+record(name)
+```
+This will replace thew hole company record leaving only `name` field with the new value.
+
+Update operation declaration uses the same `+` flag to mark places which can be replaced, for example
+```
+company :(
+  +`record` (
+    name,
+    ceo : (
+      id,
+      +`record` ( name )
+    )
+  )
+)
+```
+Primitives such as `name` can obviously always be replaced.
 
 ### Delete projection
 Delete entity projections have an extra "can delete" flag, telling if this entity can be deleted or not. In other

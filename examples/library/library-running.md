@@ -16,13 +16,30 @@ Getting a single book:
 » curl -s -g http://localhost:8888/books/123
 No book with id 123
 
-» curl -s -g http://localhost:8888/books/1
-{}
-```
-Book with id `123` doesn't exist. Book with id `1` exists, but we
-didn't ask for any further structure, so got empty response. Let's
-ask for some more:
+» curl -s -g http://localhost:8888/books/1 | jq
+{
+  "author": {
+    "record": {
+      "firstName": "Allan",
+      "lastName": "Poe"
+    }
+  },
+  "text": "MANY years ago, I contracted an intimacy with a Mr. William Legrand. He was of an ancient Huguenot f"
+}
 
+```
+Book with id `123` doesn't exist. Book with id `1` exists, and we got
+it back with the default output. If we only want to get text back we
+can do just that:
+
+```
+» curl -s -g "http://localhost:8888/books/1/text"
+"MANY years ago, I contracted an intimacy with a Mr. William Legrand. He was of an ancient Huguenot f"
+```
+We only got 100 characters back because that's the default specified for
+`count` parameter.
+
+Here's what happens if we ask for a non-existent field
 ```
 » curl -s -g "http://localhost:8888/books/1(id)"
 Unsupported field 'id', supported fields: (author,text,title)
@@ -40,20 +57,30 @@ curl -s -g "http://localhost:8888/books[1,2](title,author)" | jq
     "K": 1,
     "V": {
       "title": "The Gold Bug",
-      "author": {}
+      "author": {
+        "record": {
+          "firstName": "Allan",
+          "lastName": "Poe"
+        }
+      }
     }
   },
   {
     "K": 2,
     "V": {
       "title": "A Study In Scarlet",
-      "author": {}
+      "author": {
+        "record": {
+          "firstName": "Arthur",
+          "lastName": "Doyle"
+        }
+      }
     }
   }
 ]
 ```
-`author` still comes back empty, we have to ask for something. Lets
-get `record` tag back:
+`author` still receives default projection. We could also specify the one
+we want explicitly:
 ```
 curl -s -g "http://localhost:8888/books[1,2](title,author:record(firstName,middleName,lastName))" | jq
 ```
