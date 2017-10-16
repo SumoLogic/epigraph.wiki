@@ -19,10 +19,8 @@ No book with id 123
 » curl -s -g http://localhost:8888/books/1 | jq
 {
   "author": {
-    "record": {
-      "firstName": "Allan",
-      "lastName": "Poe"
-    }
+    "firstName": "Allan",
+    "lastName": "Poe"
   },
   "text": "MANY years ago, I contracted an intimacy with a Mr. William Legrand. He was of an ancient Huguenot f"
 }
@@ -58,10 +56,8 @@ curl -s -g "http://localhost:8888/books[1,2](title,author)" | jq
     "V": {
       "title": "The Gold Bug",
       "author": {
-        "record": {
-          "firstName": "Allan",
-          "lastName": "Poe"
-        }
+        "firstName": "Allan",
+        "lastName": "Poe"
       }
     }
   },
@@ -70,10 +66,8 @@ curl -s -g "http://localhost:8888/books[1,2](title,author)" | jq
     "V": {
       "title": "A Study In Scarlet",
       "author": {
-        "record": {
-          "firstName": "Arthur",
-          "lastName": "Doyle"
-        }
+        "firstName": "Arthur",
+        "lastName": "Doyle"
       }
     }
   }
