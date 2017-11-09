@@ -106,10 +106,11 @@ containing a single read operation.
 resource books: map[BookId, BookRecord] {
   read {                               // default read operation
     outputProjection [ required ] (    // map keys are required
-      +title,                          // `+` makes it part of default
-      author :(                        //     projection
+      title,
+      author :(
         id,
-        `record` (+firstName, middleName, +lastName)
+        // '+' excludes field from the default projection
+        `record` (firstName, +middleName, lastName)
       ),
       text :plain {
         ;offset: Long,                 // input parameter
@@ -142,7 +143,7 @@ For `text` the only `plain` tag is supported, and for this tag two input
 parameters for `offset` and `count` are declared, plus projection for
 the meta-data.
 
-Fuelds marked with `+` sign become part of the default projection.
+Fields not marked with `+` sign become part of the default projection.
 Default projection is used when clients don't specify what do they want
 to get back, i.e. don't provide a request output projection. It is
 advised to be explicit and specify request projections, but sometimes
