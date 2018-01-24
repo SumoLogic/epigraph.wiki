@@ -1,4 +1,4 @@
-- [Overview](#overview)
+- [Overview](schema-language#overview)
 - [Nomenclature](#nomenclature)
 - [General syntax](#general-syntax)
 - [Namespace declaration](#namespace-declaration)

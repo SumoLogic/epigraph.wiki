@@ -48,20 +48,20 @@ Instances of entity types are internally modelled as records, with field names
 being type aliases. For example `FileRecord.owner` of type `User` can contain
 ```JSON
 {
-  'UserId' : data
+  "UserId" : "data"
 }
 ```
 or
 ```JSON
 {
-  'UserRecord' : data
+  "UserRecord" : "data"
 }
 ```
 or both at the same time:
 ```JSON
 {
-  'UserId' : data,
-  'UserRecord' : data
+  "UserId" : "data",
+  "UserRecord" : "data"
 }
 ```
 

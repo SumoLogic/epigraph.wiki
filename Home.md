@@ -1,9 +1,9 @@
 # Intro
-Epigraph is a framework for building and consuming services. It's main
-philosophy is that services should be simple, decoupled from each other
-and composable. They should usually describe only a single functional domain.
+Epigraph is a framework for building and consuming services, with the main
+philosophy is that services should be simple, composable, and decoupled
+from each other. They should usually describe only a single functional domain.
 Service APIs should be minimal yet
-flexible, with clients having a lot of run-time flexibility over describing what
+flexible, with clients having a lot of run-time freedom over describing what
 exactly an operation should do. Services should be glued together using
 federation layer which connects them into one big graph of data.
 
