@@ -19,7 +19,7 @@ list[<value type>] <type name> <extends clause>?
 Schema file consists of:
 * Mandatory [namespace declaration](#namespace-declaration)
 * A list of [imports](#imports)
-* Arbitrary number of (type declarations)[#type-declarations], 
+* Arbitrary number of [type declarations](#type-declarations),
   [stand-alone named projections](#stand-alone-projections), [resource declaraions](#resource-declarations)
   and [transformers](#transformers)
 
