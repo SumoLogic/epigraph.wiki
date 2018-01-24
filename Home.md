@@ -1,7 +1,8 @@
 # Intro
 Epigraph is a framework for building and consuming services. It's main
-philosophy is that services should be simple, decoupled from each other, usually
-describing only single functional domain. Service APIs should be minimal yet
+philosophy is that services should be simple, decoupled from each other
+and composable. They should usually describe only a single functional domain.
+Service APIs should be minimal yet
 flexible, with clients having a lot of run-time flexibility over describing what
 exactly an operation should do. Services should be glued together using
 federation layer which connects them into one big graph of data.
@@ -9,10 +10,11 @@ federation layer which connects them into one big graph of data.
 Framework has a number features designed to help with these goals:
 
 - Expressive [domain model](schema) language. It supports semantic types,
-  multiple inheritance, metadata and custom attributes
-- [Entity types](schema-overview#entity-types) as a way to better support
-    versioning and data federation.  Changing field type is no longer
-    a backward-incompatible change
+  multiple inheritance, injections, metadata and custom attributes
+- [Entity types](schema-overview#entity-types) that allow fields containing
+  multiple representations of a value. This helps with data federation
+  and better versioning support. Changing a field from a simple type
+    to an entity type is a backward-compatible change
 - [Projections](projections) as a structured way of defining both implementation
     and invocation contracts for operations
 - [Federation](federation) layer automatically providing rich graph APIs on top
@@ -29,11 +31,10 @@ And of course a usual set of features:
 
 # Overview
 Following sections give a high level picture of system design.
-**TODO:** need more details here.
 
 ## Deployment
 Typical deployment consists of a number of domain-specific
-[services](services) deployed in a cloud, each providing it's own API. On top of
+[services](services), each providing it's own API. On top of
 them there is a Federator service which stitches individual services together to
 provide graph-like API for reads.
 
