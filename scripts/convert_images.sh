@@ -5,7 +5,7 @@
 # once repository is made public (so that svg images can be addressed via rawgithub.com)
 # format="svg"
 
-format="svg"
+format="png"
 
 umlet_warn_issued=false
 dot_warn_issued=false

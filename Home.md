@@ -38,7 +38,7 @@ Typical deployment consists of a number of domain-specific
 them there is a Federator service which stitches individual services together to
 provide graph-like API for reads.
 
-[[/img/comp.svg]]
+[[/img/comp.png]]
 
 Clients can consume services directly, like Client A, or they can talk to the
 federation layer, like Client B. They can also chose to use federator as
